@@ -16,4 +16,7 @@
 
 #include "SendCommandEvent.hh"
 
-void SendCommandEvent::process() {}
+void SendCommandEvent::process() {
+	LABELED_INFO("Req-0") << "[SendCommandEvent] process() invokes  CPU::issueCommand().";
+	this->cpu_->issueCommand();
+}

@@ -20,9 +20,9 @@
 #include <string>
 
 #include "ACALSim.hh"
-using namespace acalsim;
-
 #include "CommandPacket.hh"
+
+using namespace acalsim;
 
 class Accelerator : public CPPSimBase {
 public:
@@ -30,9 +30,15 @@ public:
 	~Accelerator() {}
 
 	void handler(CommandPacket* cmdPkt);
-	void tryProcessingCommand();
-	void processCommand();
+	void tryProcessingCommand(Command* _cmd);
+	void processCommand(Command* _cmd);
 	void completeCommand();
+	int  getProcessLatency();
+
+private:
+	int                  throughput = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
+	std::queue<Command*> command_queue_;
+	bool                 is_busy = false;
 };
 
 #endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_

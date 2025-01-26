@@ -21,14 +21,19 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
+struct matDim {
+	uint32_t hight;
+	uint32_t width;
+};
+
 struct Command {
 	int      id;
 	uint32_t matrixA_addr;
-	uint32_t matrixA_size;
+	matDim   matrixA_size;
 	uint32_t matrixB_addr;
-	uint32_t matrixB_size;
+	matDim   matrixB_size;
 	uint32_t matrixC_addr;
-	uint32_t matrixC_size;
+	matDim   matrixC_size;
 };
 
 class CommandPacket : public SimPacket {
@@ -36,11 +41,12 @@ public:
 	CommandPacket() : SimPacket() {}
 	~CommandPacket() {}
 
-	void visit(Tick when, SimModule& module) override;
-	void visit(Tick when, SimBase& simulator) override;
+	void     visit(Tick when, SimModule& module) override;
+	void     visit(Tick when, SimBase& simulator) override;
+	Command* getCommend();
 
 private:
-	Command command;
+	Command* command;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_

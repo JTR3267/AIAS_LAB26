@@ -32,6 +32,10 @@ public:
 	void handler(CompletionPacket* compPkt);
 	void issueCommand();
 	void receiveCompletion();
+
+private:
+	acalsim::Tick updateLatency = 2;  // The CPU requires two cycles to update its internal state after receiving a
+	                                  // response (or notification) from the MatMul accelerator.
 };
 
 #endif  // SRC_BASE_INCLUDE_CPU_HH_

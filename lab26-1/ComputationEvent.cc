@@ -16,4 +16,7 @@
 
 #include "ComputationEvent.hh"
 
-void ComputationEvent::process() {}
+void ComputationEvent::process() {
+	LABELED_INFO("Req-0") << "[ComputationEvent] process() invokes  Accelerator::completeResp().";
+	this->accl_->completeCommand();
+}

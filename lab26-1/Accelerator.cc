@@ -17,13 +17,26 @@
 #include "Accelerator.hh"
 
 #include "CompletionPacket.hh"
+#include "ComputationEvent.hh"
 
-void Accelerator::handler(CommandPacket* cmdPkt) { this->tryProcessingCommand(); }
+void Accelerator::handler(CommandPacket* cmdPkt) { this->tryProcessingCommand(cmdPkt->getCommend()); }
 
-void Accelerator::tryProcessingCommand() { this->processCommand(); }
-void Accelerator::processCommand() {
+void Accelerator::tryProcessingCommand(Command* _cmd) {
+	if (!this->is_busy) {
+		LABELED_INFO("Req-0") << "[" << this->getName() << "] tries to process the command.";
+		this->processCommand(_cmd);
+
+	} else {
+		LABELED_INFO("Req-0") << "[" << this->getName()
+		                      << "] tries to process the command. Failed => Pushes to command Queue.";
+		this->command_queue_.push(_cmd);
+	}
+}
+void Accelerator::processCommand(Command* _cmd) {
+	LABELED_INFO("Req-0") << "[Accelerator] process the command";
+	this->is_busy = true;
+
 	LABELED_INFO("Req-0") << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
-
 	// Create a packet;
 	auto pkt = new CompletionPacket();
 	// Setting local delay & remote delay
@@ -31,6 +44,20 @@ void Accelerator::processCommand() {
 	Tick remote_delay = 0;
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
+
+	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationEvent>();
+	event->renew(this);
+	LABELED_INFO("Req-[0]") << "[" << this->getName() << "] Schedules ComputationEvent at Tick "
+	                        << acalsim::top->getGlobalTick() + getProcessLatency() << ".";
+	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + getProcessLatency());
 }
 
-void Accelerator::completeCommand() {}
+void Accelerator::completeCommand() {
+	if (this->command_queue_.empty()) {
+		this->is_busy = false;
+	} else {
+		Command* cmd = this->command_queue_.front();
+		this->command_queue_.pop();
+		this->processCommand(cmd);
+	}
+}

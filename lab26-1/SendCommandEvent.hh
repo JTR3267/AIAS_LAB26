@@ -26,9 +26,10 @@
 #include <string>
 
 #include "ACALSim.hh"
-using namespace acalsim;
-
+#include "CPU.hh"
 #include "CommandPacket.hh"
+
+using namespace acalsim;
 
 class SendCommandEvent : public SimEvent {
 public:
@@ -38,6 +39,7 @@ public:
 
 private:
 	CommandPacket* cmdPkt;
+	CPU*           cpu_;
 };
 
 #endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_

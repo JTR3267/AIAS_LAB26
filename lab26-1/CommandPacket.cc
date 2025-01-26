@@ -28,3 +28,5 @@ void CommandPacket::visit(Tick when, SimBase& simulator) {
 	// Generator handler()";
 	dynamic_cast<Accelerator*>(&simulator)->handler(this);
 }
+
+Command* CommandPacket::getCommend() { return this->command; }

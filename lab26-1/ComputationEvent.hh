@@ -22,6 +22,7 @@
 #include <string>
 
 #include "ACALSim.hh"
+#include "Accelerator.hh"
 
 using namespace acalsim;
 
@@ -31,8 +32,10 @@ public:
 	~ComputationEvent() {}
 
 	void process() override;
+	void renew(Accelerator* _accl) { accl_ = _accl; };
 
 private:
+	Accelerator* accl_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
