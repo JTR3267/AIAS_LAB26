@@ -23,22 +23,23 @@ void Accelerator::handler(CommandPacket* cmdPkt) { this->tryProcessingCommand(&(
 
 void Accelerator::tryProcessingCommand(Command* _cmd) {
 	if (this->status == Status::IDLE) {
-		LABELED_INFO("Req-0") << "[" << this->getName() << "] tries to process the command.";
+		LABELED_INFO("Cmd-" + std::to_string(_cmd->id)) << "[" << this->getName() << "] tries to process the command.";
 		this->processCommand(_cmd);
 
 	} else if (this->status == Status::BUSY) {
-		LABELED_INFO("Req-0") << "[" << this->getName()
-		                      << "] tries to process the command. Failed => Pushes to command Queue.";
+		LABELED_INFO("Cmd-" + std::to_string(_cmd->id))
+		    << "[" << this->getName() << "] tries to process the command. Failed => Pushes to command Queue.";
 		this->command_queue_.push(_cmd);
 	} else {
 		CLASS_ERROR << "Accelerator status is not define!";
 	}
 }
 void Accelerator::processCommand(Command* _cmd) {
-	LABELED_INFO("Req-0") << "[Accelerator] process the command";
+	LABELED_INFO("Cmd-" + std::to_string(_cmd->id)) << "[Accelerator] process the command";
 	this->status = Status::BUSY;
 
-	LABELED_INFO("Req-0") << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
+	LABELED_INFO("Cmd-" + std::to_string(_cmd->id))
+	    << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 	// Create a packet;
 	auto pkt = new CompletionPacket(_cmd->id);
 	// Setting local delay & remote delay
@@ -48,9 +49,9 @@ void Accelerator::processCommand(Command* _cmd) {
 	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
 
 	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationEvent>();
-	event->renew(this);
-	LABELED_INFO("Req-0") << "[" << this->getName() << "] Schedules ComputationEvent at Tick "
-	                      << acalsim::top->getGlobalTick() + getProcessLatency() << ".";
+	event->renew(this, _cmd);
+	LABELED_INFO("Cmd-" + std::to_string(_cmd->id)) << "[" << this->getName() << "] Schedules ComputationEvent at Tick "
+	                                                << acalsim::top->getGlobalTick() + getProcessLatency() << ".";
 	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + getProcessLatency());
 }
 

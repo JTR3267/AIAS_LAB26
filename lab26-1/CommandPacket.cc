@@ -23,7 +23,8 @@ void CommandPacket::visit(Tick when, SimModule& module) {
 }
 
 void CommandPacket::visit(Tick when, SimBase& simulator) {
-	LABELED_INFO("Req-0") << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";
+	LABELED_INFO("Cmd-" + std::to_string(this->command.id))
+	    << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";
 
 	// Generator handler()";
 	dynamic_cast<Accelerator*>(&simulator)->handler(this);

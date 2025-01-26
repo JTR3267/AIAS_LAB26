@@ -32,10 +32,14 @@ public:
 	~ComputationEvent() {}
 
 	void process() override;
-	void renew(Accelerator* _accl) { accl_ = _accl; };
+	void renew(Accelerator* _accl, Command* _cmd) {
+		accl_ = _accl;
+		cmd_  = _cmd;
+	};
 
 private:
 	Accelerator* accl_;
+	Command*     cmd_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_

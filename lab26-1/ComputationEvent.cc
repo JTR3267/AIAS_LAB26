@@ -17,6 +17,7 @@
 #include "ComputationEvent.hh"
 
 void ComputationEvent::process() {
-	LABELED_INFO("Req-0") << "[ComputationEvent] process() invokes  Accelerator::completeResp().";
+	LABELED_INFO("Cmd-" + std::to_string(this->cmd_->id))
+	    << "[ComputationEvent] process() invokes  Accelerator::completeResp().";
 	this->accl_->completeCommand();
 }

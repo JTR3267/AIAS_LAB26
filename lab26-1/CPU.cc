@@ -51,9 +51,9 @@ void CPU::init() {
 void CPU::handler(CompletionPacket* compPkt) { receiveCompletion(); }
 
 void CPU::issueCommand() {
-	LABELED_INFO("Req-0") << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
-
 	Command cmd = cmd_queue.front();
+	LABELED_INFO("Cmd-" + std::to_string(cmd.id))
+	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 	// Create a packet;
 	auto pkt = new CommandPacket(cmd);
 	// Setting local delay & remote delay

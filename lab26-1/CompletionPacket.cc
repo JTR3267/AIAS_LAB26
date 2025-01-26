@@ -23,7 +23,8 @@ void CompletionPacket::visit(Tick when, SimModule& module) {
 }
 
 void CompletionPacket::visit(Tick when, SimBase& simulator) {
-	LABELED_INFO("Req-0") << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
+	LABELED_INFO("Cmd-" + std::to_string(this->cmd_id))
+	    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
 
 	// Generator handler()";
 	dynamic_cast<CPU*>(&simulator)->handler(this);
