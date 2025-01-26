@@ -44,7 +44,7 @@ void CPU::init() {
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
 	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
-	this->schedule(sendCmdEvent, top->getGlobalTick() + 1);
+	this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
 }
 
 void CPU::step() {
@@ -102,7 +102,7 @@ void CPU::issueCommand() {
 			this->comp_queue.add(cmdPkt->getCmd().id, false);
 			this->cmd_queue.pop();
 			SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
-			if (!this->cmd_queue.empty()) this->schedule(sendCmdEvent, top->getGlobalTick() + 1);
+			if (!this->cmd_queue.empty()) this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
 		} else {
 			CLASS_INFO << "Failed to push command packet | command id = " << std::to_string(cmdPkt->getCmd().id);
 		}

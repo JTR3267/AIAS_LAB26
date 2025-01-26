@@ -48,7 +48,7 @@ public:
 
 	uint32_t getMatrixMulLatency(uint32_t M, uint32_t K, uint32_t N) {
 		uint64_t temp = static_cast<uint64_t>(2) * M * K * N;
-		temp /= 10;
+		temp /= 16;
 		return static_cast<uint32_t>(temp);
 	}
 
