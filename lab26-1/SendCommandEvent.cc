@@ -13,10 +13,5 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 #include "SendCommandEvent.hh"
-
-void SendCommandEvent::process() {
-	LABELED_INFO("Req-0") << "[SendCommandEvent] process() invokes  CPU::issueCommand().";
-	this->cpu_->issueCommand();
-}
+void SendCommandEvent::process() { dynamic_cast<CPU*>(this->sim)->issueCommand(); }

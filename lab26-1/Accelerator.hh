@@ -24,21 +24,29 @@
 
 using namespace acalsim;
 
+enum class Status { IDLE, BUSY };
+
 class Accelerator : public CPPSimBase {
 public:
 	Accelerator(std::string name = "Accelerator") : CPPSimBase(name) { CLASS_INFO << "Constructing Accelerator..."; }
 	~Accelerator() {}
 
-	void handler(CommandPacket* cmdPkt);
-	void tryProcessingCommand(Command* _cmd);
-	void processCommand(Command* _cmd);
-	void completeCommand();
-	int  getProcessLatency();
+	void     handler(CommandPacket* cmdPkt);
+	void     tryProcessingCommand(Command* _cmd);
+	void     processCommand(Command* _cmd);
+	void     completeCommand();
+	int      getProcessLatency() { return 1; }
+	uint32_t getMatrixMulLatency(uint32_t M, uint32_t K, uint32_t N) {
+		uint64_t temp = static_cast<uint64_t>(2) * M * K * N;
+		temp /= 10;
+		return static_cast<uint32_t>(temp);
+	}
 
 private:
 	int                  throughput = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
 	std::queue<Command*> command_queue_;
 	bool                 is_busy = false;
+	Status               status;
 };
 
 #endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_

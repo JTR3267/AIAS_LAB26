@@ -22,18 +22,24 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
+#include "CommandPacket.hh"
 #include "CompletionPacket.hh"
+#include "SendCommandEvent.hh"
 
 class CPU : public CPPSimBase {
 public:
 	CPU(std::string name = "CPU") : CPPSimBase(name) { CLASS_INFO << "Constructing CPU"; }
 	~CPU() {}
 
+	void init();
 	void handler(CompletionPacket* compPkt);
 	void issueCommand();
 	void receiveCompletion();
 
 private:
+	std::queue<Command>         cmd_queue;
+	UnorderedRequestQueue<bool> comp_queue;
+	int                         cmd_num = 1;
 	acalsim::Tick updateLatency = 2;  // The CPU requires two cycles to update its internal state after receiving a
 	                                  // response (or notification) from the MatMul accelerator.
 };

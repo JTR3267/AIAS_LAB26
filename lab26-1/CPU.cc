@@ -18,18 +18,50 @@
 
 #include "Accelerator.hh"
 
+void CPU::init() {
+	static unsigned int r_seed = 1028;
+
+	for (int i = 0; i < this->cmd_num; i++) {
+		uint32_t addrA = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addrB = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addrC = (rand_r(&r_seed) >> 2) << 2;
+
+		uint32_t M = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t K = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t N = (rand_r(&r_seed) % 8) * 2 + 2;
+
+		CLASS_INFO << "Init command | id = " << i;
+
+		Command cmd = {.id           = i,
+		               .matrixA_addr = addrA,
+		               .matrixA_size = {M, K},
+		               .matrixB_addr = addrB,
+		               .matrixB_size = {K, N},
+		               .matrixC_addr = addrC,
+		               .matrixC_size = {M, N}};
+
+		cmd_queue.push(cmd);
+	}
+	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
+	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
+	this->schedule(sendCmdEvent, top->getGlobalTick() + 1);
+}
+
 void CPU::handler(CompletionPacket* compPkt) { receiveCompletion(); }
 
 void CPU::issueCommand() {
 	LABELED_INFO("Req-0") << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 
+	Command cmd = cmd_queue.front();
 	// Create a packet;
-	auto pkt = new CommandPacket();
+	auto pkt = new CommandPacket(cmd);
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
 	Tick remote_delay = 0;
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, (SimPacket*)pkt);
+
+	cmd_queue.pop();
 }
 
 void CPU::receiveCompletion() {}

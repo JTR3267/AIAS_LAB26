@@ -38,15 +38,15 @@ struct Command {
 
 class CommandPacket : public SimPacket {
 public:
-	CommandPacket() : SimPacket() {}
+	CommandPacket(Command _command) : SimPacket(), command(_command) {}
 	~CommandPacket() {}
 
 	void     visit(Tick when, SimModule& module) override;
 	void     visit(Tick when, SimBase& simulator) override;
-	Command* getCommend();
+	Command& getCmd() { return command; }
 
 private:
-	Command* command;
+	Command command;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_

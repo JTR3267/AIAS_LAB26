@@ -19,17 +19,19 @@
 #include "CompletionPacket.hh"
 #include "ComputationEvent.hh"
 
-void Accelerator::handler(CommandPacket* cmdPkt) { this->tryProcessingCommand(cmdPkt->getCommend()); }
+void Accelerator::handler(CommandPacket* cmdPkt) { this->tryProcessingCommand(&(cmdPkt->getCmd())); }
 
 void Accelerator::tryProcessingCommand(Command* _cmd) {
-	if (!this->is_busy) {
+	if (this->status == Status::IDLE) {
 		LABELED_INFO("Req-0") << "[" << this->getName() << "] tries to process the command.";
 		this->processCommand(_cmd);
 
-	} else {
+	} else if (this->status == Status::BUSY) {
 		LABELED_INFO("Req-0") << "[" << this->getName()
 		                      << "] tries to process the command. Failed => Pushes to command Queue.";
 		this->command_queue_.push(_cmd);
+	} else {
+		CLASS_ERROR << "Accelerator status is not define!";
 	}
 }
 void Accelerator::processCommand(Command* _cmd) {
@@ -38,7 +40,7 @@ void Accelerator::processCommand(Command* _cmd) {
 
 	LABELED_INFO("Req-0") << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 	// Create a packet;
-	auto pkt = new CompletionPacket();
+	auto pkt = new CompletionPacket(_cmd->id);
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
 	Tick remote_delay = 0;
@@ -47,8 +49,8 @@ void Accelerator::processCommand(Command* _cmd) {
 
 	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationEvent>();
 	event->renew(this);
-	LABELED_INFO("Req-[0]") << "[" << this->getName() << "] Schedules ComputationEvent at Tick "
-	                        << acalsim::top->getGlobalTick() + getProcessLatency() << ".";
+	LABELED_INFO("Req-0") << "[" << this->getName() << "] Schedules ComputationEvent at Tick "
+	                      << acalsim::top->getGlobalTick() + getProcessLatency() << ".";
 	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + getProcessLatency());
 }
 
