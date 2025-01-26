@@ -16,8 +16,15 @@
 
 #include "CompletionPacket.hh"
 
+#include "CPU.hh"
+
 void CompletionPacket::visit(Tick when, SimModule& module) {
 	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";
 }
 
-void CompletionPacket::visit(Tick when, SimBase& simulator) {}
+void CompletionPacket::visit(Tick when, SimBase& simulator) {
+	LABELED_INFO("Req-0") << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
+
+	// Generator handler()";
+	dynamic_cast<CPU*>(&simulator)->handler(this);
+}

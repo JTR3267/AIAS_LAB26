@@ -48,6 +48,11 @@ public:
 		cpu->addDownStream(accelerator, "DSAccelerator");
 		accelerator->addUpStream(cpu, "USCPU");
 
+		// connect SimChannels
+		/* simA -> simB */
+		ChannelPortManager::ConnectPort(cpu, accelerator, "DSAccelerator", "USCPU");
+		/* simB -> simA */
+		ChannelPortManager::ConnectPort(accelerator, cpu, "USCPU", "DSAccelerator");
 	}
 };
 

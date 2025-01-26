@@ -30,6 +30,7 @@ public:
 	~Accelerator() {}
 
 	void handler(CommandPacket* cmdPkt);
+	void tryProcessingCommand();
 	void processCommand();
 	void completeCommand();
 };

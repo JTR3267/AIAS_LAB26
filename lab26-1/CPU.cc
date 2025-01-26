@@ -16,10 +16,20 @@
 
 #include "CPU.hh"
 
-void CPU::handler(CompletionPacket* compPkt) {}
+#include "Accelerator.hh"
+
+void CPU::handler(CompletionPacket* compPkt) { receiveCompletion(); }
 
 void CPU::issueCommand() {
+	LABELED_INFO("Req-0") << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 
+	// Create a packet;
+	auto pkt = new CommandPacket();
+	// Setting local delay & remote delay
+	Tick local_delay  = 0;
+	Tick remote_delay = 0;
+	// Push the CommandPacket packet to the SimChannel sender port
+	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, (SimPacket*)pkt);
 }
 
 void CPU::receiveCompletion() {}
