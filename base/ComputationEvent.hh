@@ -25,10 +25,10 @@
 
 using namespace acalsim;
 
-class ComputationEvent : public SimEvent {
+class ComputationCompletionEvent : public SimEvent {
 public:
-	ComputationEvent() : SimEvent() {}
-	~ComputationEvent() {}
+	ComputationCompletionEvent() : SimEvent() {}
+	~ComputationCompletionEvent() {}
 
 	void process() override;
 

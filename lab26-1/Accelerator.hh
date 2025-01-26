@@ -34,11 +34,10 @@ public:
 	void     handler(CommandPacket* cmdPkt);
 	void     tryProcessingCommand(Command* _cmd);
 	void     processCommand(Command* _cmd);
-	void     completeCommand();
-	int      getProcessLatency() { return 1; }
+	void     completeCommand(uint32_t _cmd_id);
 	uint32_t getMatrixMulLatency(uint32_t M, uint32_t K, uint32_t N) {
 		uint64_t temp = static_cast<uint64_t>(2) * M * K * N;
-		temp /= 10;
+		temp /= throughput;
 		return static_cast<uint32_t>(temp);
 	}
 

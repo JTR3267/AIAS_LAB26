@@ -10,7 +10,7 @@ add_library(
     Accelerator.cc
     CommandPacket.cc
     CompletionPacket.cc
-    ComputationEvent.cc
+    ComputationCompletionEvent.cc
     SendCommandEvent.cc
 )
 target_include_directories(

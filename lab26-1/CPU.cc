@@ -41,7 +41,7 @@ void CPU::init() {
 		               .matrixC_size = {M, N}};
 
 		cmd_queue.push(cmd);
-		rand_tick += rand_r(&r_seed) % 3;
+		rand_tick += 4;
 		SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
 		this->schedule(sendCmdEvent, top->getGlobalTick() + rand_tick);
 	}

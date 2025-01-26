@@ -16,4 +16,4 @@
 
 #include "ComputationEvent.hh"
 
-void ComputationEvent::process() {}
+void ComputationCompletionEvent::process() {}

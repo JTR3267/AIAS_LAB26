@@ -16,8 +16,9 @@
 
 #include "Accelerator.hh"
 
+#include "CPU.hh"
 #include "CompletionPacket.hh"
-#include "ComputationEvent.hh"
+#include "ComputationCompletionEvent.hh"
 
 void Accelerator::handler(CommandPacket* cmdPkt) { this->tryProcessingCommand(&(cmdPkt->getCmd())); }
 
@@ -38,24 +39,28 @@ void Accelerator::processCommand(Command* _cmd) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd->id)) << "[Accelerator] process the command";
 	this->status = Status::BUSY;
 
+	uint32_t latency =
+	    this->getMatrixMulLatency(_cmd->matrixA_size.hight, _cmd->matrixB_size.hight, _cmd->matrixB_size.width);
+
+	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationCompletionEvent>();
+	event->renew(this, _cmd);
 	LABELED_INFO("Cmd-" + std::to_string(_cmd->id))
+	    << "[" << this->getName() << "] Schedules ComputationCompletionEvent at Tick "
+	    << acalsim::top->getGlobalTick() + latency << ".";
+	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + latency);
+}
+
+void Accelerator::completeCommand(uint32_t _cmd_id) {
+	LABELED_INFO("Cmd-" + std::to_string(_cmd_id))
 	    << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 	// Create a packet;
-	auto pkt = new CompletionPacket(_cmd->id);
+	auto pkt = new CompletionPacket(_cmd_id);
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
-	Tick remote_delay = 0;
+	Tick remote_delay = dynamic_cast<CPU*>(this->getUpStream("USCPU"))->updateLatency;
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
 
-	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationEvent>();
-	event->renew(this, _cmd);
-	LABELED_INFO("Cmd-" + std::to_string(_cmd->id)) << "[" << this->getName() << "] Schedules ComputationEvent at Tick "
-	                                                << acalsim::top->getGlobalTick() + getProcessLatency() << ".";
-	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + getProcessLatency());
-}
-
-void Accelerator::completeCommand() {
 	if (this->command_queue_.empty()) {
 		this->status == Status::IDLE;
 	} else {

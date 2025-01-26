@@ -31,17 +31,17 @@ public:
 	CPU(std::string name = "CPU") : CPPSimBase(name) { CLASS_INFO << "Constructing CPU"; }
 	~CPU() {}
 
-	void init();
-	void handler(CompletionPacket* compPkt);
-	void issueCommand();
-	void receiveCompletion();
+	void          init();
+	void          handler(CompletionPacket* compPkt);
+	void          issueCommand();
+	void          receiveCompletion();
+	acalsim::Tick updateLatency = 2;  // The CPU requires two cycles to update its internal state after receiving a
+	                                  // response (or notification) from the MatMul accelerator.
 
 private:
 	std::queue<Command>         cmd_queue;
 	UnorderedRequestQueue<bool> comp_queue;
 	int                         cmd_num = 5;
-	acalsim::Tick updateLatency = 2;  // The CPU requires two cycles to update its internal state after receiving a
-	                                  // response (or notification) from the MatMul accelerator.
 };
 
 #endif  // SRC_BASE_INCLUDE_CPU_HH_
