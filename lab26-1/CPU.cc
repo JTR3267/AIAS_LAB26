@@ -19,8 +19,8 @@
 #include "Accelerator.hh"
 
 void CPU::init() {
-	static unsigned int r_seed = 1028;
-
+	static unsigned int r_seed    = 1028;
+	Tick                rand_tick = 0;
 	for (int i = 0; i < this->cmd_num; i++) {
 		uint32_t addrA = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addrB = (rand_r(&r_seed) >> 2) << 2;
@@ -41,10 +41,11 @@ void CPU::init() {
 		               .matrixC_size = {M, N}};
 
 		cmd_queue.push(cmd);
+		rand_tick += rand_r(&r_seed) % 3;
+		SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
+		this->schedule(sendCmdEvent, top->getGlobalTick() + rand_tick);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
-	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
-	this->schedule(sendCmdEvent, top->getGlobalTick() + 1);
 }
 
 void CPU::handler(CompletionPacket* compPkt) { receiveCompletion(); }

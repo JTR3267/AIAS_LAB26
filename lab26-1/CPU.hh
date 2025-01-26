@@ -39,7 +39,7 @@ public:
 private:
 	std::queue<Command>         cmd_queue;
 	UnorderedRequestQueue<bool> comp_queue;
-	int                         cmd_num = 1;
+	int                         cmd_num = 5;
 	acalsim::Tick updateLatency = 2;  // The CPU requires two cycles to update its internal state after receiving a
 	                                  // response (or notification) from the MatMul accelerator.
 };

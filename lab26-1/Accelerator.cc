@@ -36,7 +36,7 @@ void Accelerator::tryProcessingCommand(Command* _cmd) {
 }
 void Accelerator::processCommand(Command* _cmd) {
 	LABELED_INFO("Req-0") << "[Accelerator] process the command";
-	this->is_busy = true;
+	this->status = Status::BUSY;
 
 	LABELED_INFO("Req-0") << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 	// Create a packet;
@@ -56,7 +56,7 @@ void Accelerator::processCommand(Command* _cmd) {
 
 void Accelerator::completeCommand() {
 	if (this->command_queue_.empty()) {
-		this->is_busy = false;
+		this->status == Status::IDLE;
 	} else {
 		Command* cmd = this->command_queue_.front();
 		this->command_queue_.pop();
