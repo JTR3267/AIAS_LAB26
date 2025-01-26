@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-#include "CPU.hh"
+#include "ComputationCompletionEvent.hh"
 
-void CPU::handler(CompletionPacket* compPkt) {}
-
-void CPU::issueCommand() {}
-
-void CPU::receiveCompletion() {}
+void ComputationCompletionEvent::process() {
+	LABELED_INFO("Cmd-" + std::to_string(this->cmd_->id_))
+	    << "[ComputationCompletionEvent] process() invokes  Accelerator::completeCommand().";
+	this->accl_->completeCommand(this->cmd_->id_);
+}

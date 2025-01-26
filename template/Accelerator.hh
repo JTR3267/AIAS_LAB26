@@ -14,30 +14,23 @@
  * limitations under the License.
  */
 
-/* @file
- * TrafficEvent Interface
- */
+#ifndef SRC_BASE_INCLUDE_ACCELERATOR_HH_
+#define SRC_BASE_INCLUDE_ACCELERATOR_HH_
 
-#ifndef SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
-#define SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
-
-#include <functional>
-#include <iostream>
 #include <string>
 
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "CommandPacket.hh"
+#include "Command.hh"
 
-class SendCommandEvent : public SimEvent {
+class Accelerator : public CPPSimBase {
 public:
-	SendCommandEvent(CommandPacket* _cmdPkt) : SimEvent(), cmdPkt(_cmdPkt) {}
+	Accelerator(std::string name = "Accelerator") : CPPSimBase(name) { CLASS_INFO << "Constructing Accelerator..."; }
+	~Accelerator() {}
 
-	void process() override;
-
-private:
-	CommandPacket* cmdPkt;
+	void processCommand();
+	void completeCommand();
 };
 
-#endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
+#endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_

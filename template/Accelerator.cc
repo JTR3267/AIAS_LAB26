@@ -14,10 +14,9 @@
  * limitations under the License.
  */
 
-#include "CompletionPacket.hh"
+#include "Accelerator.hh"
 
-void CompletionPacket::visit(Tick when, SimModule& module) {
-	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";
-}
 
-void CompletionPacket::visit(Tick when, SimBase& simulator) {}
+void Accelerator::processCommand() {}
+
+void Accelerator::completeCommand() {}

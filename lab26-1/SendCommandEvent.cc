@@ -13,7 +13,5 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 #include "SendCommandEvent.hh"
-
-void SendCommandEvent::process() {}
+void SendCommandEvent::process() { dynamic_cast<CPU*>(this->sim_)->issueCommand(); }

@@ -10,10 +10,13 @@ add_library(
     Accelerator.cc
     CommandPacket.cc
     CompletionPacket.cc
-    ComputationEvent.cc
+    ComputationCompletionEvent.cc
     SendCommandEvent.cc
 )
-target_include_directories(lab26-1_components PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(
+    lab26-1_components
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+)
 target_link_libraries(lab26-1_components PUBLIC ACALSim::acalsim)
 
 # Define an executable target `base`:

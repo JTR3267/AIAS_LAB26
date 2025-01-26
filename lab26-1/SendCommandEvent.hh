@@ -28,16 +28,16 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "CommandPacket.hh"
+#include "CPU.hh"
 
 class SendCommandEvent : public SimEvent {
 public:
-	SendCommandEvent(CommandPacket* _cmdPkt) : SimEvent(), cmdPkt(_cmdPkt) {}
+	SendCommandEvent(SimBase* _sim) : SimEvent(), sim_(_sim) {}
 
 	void process() override;
 
 private:
-	CommandPacket* cmdPkt;
+	SimBase* sim_;
 };
 
 #endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_

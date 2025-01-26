@@ -14,25 +14,26 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
-#define SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#ifndef SRC_BASE_INCLUDE_CPU_HH_
+#define SRC_BASE_INCLUDE_CPU_HH_
 
-#include <functional>
-#include <iostream>
 #include <string>
-
 #include "ACALSim.hh"
+#include "Command.hh"
 
 using namespace acalsim;
 
-class ComputationEvent : public SimEvent {
+class CPU : public CPPSimBase {
 public:
-	ComputationEvent() : SimEvent() {}
-	~ComputationEvent() {}
+	CPU(std::string name_ = "CPU") : CPPSimBase(name_) { CLASS_INFO << "Constructing CPU"; }
+	~CPU() {}
 
-	void process() override;
-
+	void          init();
+	void          cleanup();
 private:
+	std::queue<Command> cmd_queue_;
+	std::vector<bool>   comp_record_;
+	int                 cmd_num_ = 5;
 };
 
-#endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#endif  // SRC_BASE_INCLUDE_CPU_HH_

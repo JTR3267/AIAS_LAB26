@@ -16,8 +16,57 @@
 
 #include "Accelerator.hh"
 
-void Accelerator::handler(CommandPacket* cmdPkt) {}
+#include "CPU.hh"
+#include "CompletionPacket.hh"
+#include "ComputationCompletionEvent.hh"
 
-void Accelerator::processCommand() {}
+void Accelerator::handler(CommandPacket* _cmdPkt) { this->tryProcessingCommand(&(_cmdPkt->getCmd())); }
 
-void Accelerator::completeCommand() {}
+void Accelerator::tryProcessingCommand(Command* _cmd) {
+	if (this->status_ == Status::IDLE) {
+		LABELED_INFO("Cmd-" + std::to_string(_cmd->id_)) << "[" << this->getName() << "] tries to process the command.";
+		this->processCommand(_cmd);
+
+	} else if (this->status_ == Status::BUSY) {
+		LABELED_INFO("Cmd-" + std::to_string(_cmd->id_))
+		    << "[" << this->getName() << "] tries to process the command. Failed => Pushes to command Queue.";
+		this->command_queue_.push(_cmd);
+	} else {
+		CLASS_ERROR << "Accelerator status is not define!";
+	}
+}
+void Accelerator::processCommand(Command* _cmd) {
+	LABELED_INFO("Cmd-" + std::to_string(_cmd->id_)) << "[Accelerator] process the command";
+	this->status_ = Status::BUSY;
+
+	uint32_t processLatency = this->getMatrixMulLatency(_cmd->matrix_a_size_.height_, _cmd->matrix_b_size_.height_,
+	                                                    _cmd->matrix_b_size_.width_);
+
+	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationCompletionEvent>();
+	event->renew(this, _cmd);
+	LABELED_INFO("Cmd-" + std::to_string(_cmd->id_))
+	    << "[" << this->getName() << "] Schedules ComputationCompletionEvent at Tick "
+	    << acalsim::top->getGlobalTick() + processLatency << ".";
+	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + processLatency);
+
+	// Create a packet;
+	auto pkt = new CompletionPacket(_cmd->id_);
+	// Setting local delay & remote delay
+	Tick local_delay  = 0;
+	Tick remote_delay = processLatency + dynamic_cast<CPU*>(this->getUpStream("USCPU"))->updateLatency_;
+	// Push the CommandPacket packet to the SimChannel sender port
+	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
+}
+
+void Accelerator::completeCommand(uint32_t _cmd_id) {
+	LABELED_INFO("Cmd-" + std::to_string(_cmd_id))
+	    << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
+
+	if (this->command_queue_.empty()) {
+		this->status_ == Status::IDLE;
+	} else {
+		Command* cmd = this->command_queue_.front();
+		this->command_queue_.pop();
+		this->processCommand(cmd);
+	}
+}

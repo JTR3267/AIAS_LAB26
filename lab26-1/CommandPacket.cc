@@ -16,8 +16,16 @@
 
 #include "CommandPacket.hh"
 
-void CommandPacket::visit(Tick when, SimModule& module) {
+#include "Accelerator.hh"
+
+void CommandPacket::visit(Tick _when, SimModule& _module) {
 	CLASS_ERROR << "void CommandPacket::visit(SimModule& module)is not implemented yet!";
 }
 
-void CommandPacket::visit(Tick when, SimBase& simulator) {}
+void CommandPacket::visit(Tick __acos, SimBase& _simulator) {
+	LABELED_INFO("Cmd-" + std::to_string(this->command_.id_))
+	    << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";
+
+	// Generator handler()";
+	dynamic_cast<Accelerator*>(&_simulator)->handler(this);
+}

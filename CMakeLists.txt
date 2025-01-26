@@ -29,6 +29,6 @@ endif(NOT Torch_FOUND)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # Subdirectories
-add_subdirectory(base)
+add_subdirectory(template)
 add_subdirectory(lab26-1)
 add_subdirectory(third-party)

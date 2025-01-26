@@ -22,17 +22,24 @@
 #include <string>
 
 #include "ACALSim.hh"
+#include "Accelerator.hh"
 
 using namespace acalsim;
 
-class ComputationEvent : public SimEvent {
+class ComputationCompletionEvent : public SimEvent {
 public:
-	ComputationEvent() : SimEvent() {}
-	~ComputationEvent() {}
+	ComputationCompletionEvent() : SimEvent() {}
+	~ComputationCompletionEvent() {}
 
 	void process() override;
+	void renew(Accelerator* _accl, Command* _cmd) {
+		accl_ = _accl;
+		cmd_  = _cmd;
+	};
 
 private:
+	Accelerator* accl_;
+	Command*     cmd_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
