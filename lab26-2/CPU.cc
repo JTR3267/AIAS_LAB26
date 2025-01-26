@@ -30,6 +30,8 @@ void CPU::init() {
 		uint32_t K = (rand_r(&r_seed) % 8) * 2 + 2;
 		uint32_t N = (rand_r(&r_seed) % 8) * 2 + 2;
 
+		CLASS_INFO << "Init command | id = " << i;
+
 		Command cmd = {.id           = i,
 		               .matrixA_addr = addrA,
 		               .matrixA_size = {M, K},
@@ -40,7 +42,7 @@ void CPU::init() {
 
 		cmd_queue.push(cmd);
 	}
-
+	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
 	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
 	this->schedule(sendCmdEvent, top->getGlobalTick() + 1);
 }
@@ -65,24 +67,28 @@ void CPU::cleanup() {
 }
 
 void CPU::handler(CompletionPacket* compPkt) {
-	int id = compPkt->getID();
+	int id = compPkt->getCommandID();
 
-	CLASS_INFO << "Response from Accelerator | id = " << id;
+	CLASS_INFO << "Response from Accelerator | command id = " << std::to_string(id);
 
 	if (this->comp_queue.contains(id)) {
 		bool isAlreadyResp = this->comp_queue.get(id);
 		if (isAlreadyResp) {
-			CLASS_ERROR << "There is duplicate response! | id = " << id;
+			CLASS_ERROR << "There is duplicate response! | command id = " << std::to_string(id);
+			;
 		} else {
 			this->comp_queue.remove(id);
 			this->comp_queue.add(id, true);
 		}
 	} else {
-		CLASS_ERROR << "There is no corresponding request! | id = " << id;
+		CLASS_ERROR << "There is no corresponding request! | command id = " << std::to_string(id);
+		;
 	}
 }
 
-void CPU::masterPortRetry(const std::string& portName) { this->issueCommand(); }
+void CPU::masterPortRetry(const std::string& portName) {
+	if (!this->cmd_queue.empty()) this->issueCommand();
+}
 
 void CPU::issueCommand() {
 	if (!this->cmd_queue.empty()) {
@@ -92,15 +98,15 @@ void CPU::issueCommand() {
 		if (this->m_port->isPushReady()) {
 			LABELED_ASSERT_MSG(this->m_port->push(cmdPkt), this->getName(),
 			                   "Failed to push the CommandPacket to the OutPort.");
-			CLASS_INFO << "Successfully push command packet | id = " << cmdPkt->getID();
-			this->comp_queue.add(cmdPkt->getID(), false);
+			CLASS_INFO << "Successfully push command packet | command id = " << std::to_string(cmdPkt->getCmd().id);
+			this->comp_queue.add(cmdPkt->getCmd().id, false);
 			this->cmd_queue.pop();
 			SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
-			this->schedule(sendCmdEvent, top->getGlobalTick() + 1);
+			if (!this->cmd_queue.empty()) this->schedule(sendCmdEvent, top->getGlobalTick() + 1);
 		} else {
-			CLASS_INFO << "Failed to push command packet | id = " << cmdPkt->getID();
+			CLASS_INFO << "Failed to push command packet | command id = " << std::to_string(cmdPkt->getCmd().id);
 		}
 	} else {
-		CLASS_ERROR << "Command queue is already empty !";
+		CLASS_ERROR << "Command queue is already empty!";
 	}
 }

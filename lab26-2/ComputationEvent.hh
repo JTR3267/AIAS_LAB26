@@ -30,14 +30,14 @@ using namespace acalsim;
 
 class ComputationEvent : public SimEvent {
 public:
-	ComputationEvent(SimBase* _sim, int _id) : SimEvent(), sim(_sim), id(_id) {}
+	ComputationEvent(SimBase* _sim, int _cmd_id) : SimEvent(), sim(_sim), cmd_id(_cmd_id) {}
 	~ComputationEvent() {}
 
 	void process() override;
 
 private:
 	SimBase* sim;
-	int      id;
+	int      cmd_id;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_

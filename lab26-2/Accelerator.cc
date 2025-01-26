@@ -18,8 +18,9 @@
 
 void Accelerator::step() {
 	if (this->s_port->isPopValid() && this->status == Status::IDLE) {
-		auto packet = this->s_port->front();
+		auto packet = this->s_port->pop();
 		this->accept(acalsim::top->getGlobalTick(), *packet);
+		this->status = Status::BUSY;
 	}
 }
 
@@ -31,6 +32,8 @@ void Accelerator::handler(CommandPacket* cmdPkt) {
 	    this->getMatrixMulLatency(cmd.matrixA_size.hight, cmd.matrixB_size.hight, cmd.matrixB_size.width);
 
 	ComputationEvent* compuEvent = new ComputationEvent(this, cmd.id);
+	CLASS_INFO << "Accelerator computation starts | command id = " << cmd.id;
+
 	this->schedule(compuEvent, top->getGlobalTick() + latency);
 }
 
