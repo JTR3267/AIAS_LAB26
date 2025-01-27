@@ -18,6 +18,6 @@
 
 void ComputationCompletionEvent::process() {
 	LABELED_INFO("Cmd-" + std::to_string(this->cmd_->id_))
-	    << "[ComputationCompletionEvent] process() invokes  Accelerator::completeResp().";
+	    << "[ComputationCompletionEvent] process() invokes  Accelerator::completeCommand().";
 	this->accl_->completeCommand(this->cmd_->id_);
 }
