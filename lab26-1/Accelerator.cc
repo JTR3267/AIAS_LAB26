@@ -39,7 +39,7 @@ void Accelerator::processCommand(Command* _cmd) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd->id_)) << "[Accelerator] process the command";
 	this->status_ = Status::BUSY;
 
-	uint32_t processLatency = this->getMatrixMulLatency(_cmd->matrix_a_size_.hight_, _cmd->matrix_b_size_.hight_,
+	uint32_t processLatency = this->getMatrixMulLatency(_cmd->matrix_a_size_.height_, _cmd->matrix_b_size_.height_,
 	                                                    _cmd->matrix_b_size_.width_);
 
 	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationCompletionEvent>();
