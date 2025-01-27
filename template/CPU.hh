@@ -18,6 +18,7 @@
 #define SRC_BASE_INCLUDE_CPU_HH_
 
 #include <string>
+
 #include "ACALSim.hh"
 #include "Command.hh"
 
@@ -28,8 +29,9 @@ public:
 	CPU(std::string name_ = "CPU") : CPPSimBase(name_) { CLASS_INFO << "Constructing CPU"; }
 	~CPU() {}
 
-	void          init();
-	void          cleanup();
+	void init();
+	void cleanup();
+
 private:
 	std::queue<Command> cmd_queue_;
 	std::vector<bool>   comp_record_;

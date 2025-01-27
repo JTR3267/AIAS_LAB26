@@ -1,4 +1,3 @@
-
 /*
  * Copyright 2023-2024 Playlab/ACAL
  *
@@ -15,24 +14,23 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMMANDPACKET_HH_
-#define SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#ifndef SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
+#define SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
 
 #include "ACALSim.hh"
 using namespace acalsim;
-#include "Command.hh"
 
-class CommandPacket : public SimPacket {
+class CompletionPacket : public SimPacket {
 public:
-	CommandPacket(Command _command) : SimPacket(), command_(_command) {}
-	~CommandPacket() {}
+	CompletionPacket(int _cmd_id) : SimPacket(), cmd_id(_cmd_id) {}
 
-	void     visit(Tick _when, SimModule& _module) override;
-	void     visit(Tick _when, SimBase& _simulator) override;
-	Command& getCmd() { return this->command_; }
+	void visit(Tick _when, SimModule& _module) override;
+	void visit(Tick _when, SimBase& _simulator) override;
+
+	uint32_t getCommandID() { return this->cmd_id; }
 
 private:
-	Command command_;
+	uint32_t cmd_id;
 };
 
-#endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#endif  // SRC_BASE_INCLUDE_DATAREQ_HH_

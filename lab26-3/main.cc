@@ -28,33 +28,7 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-// Step 1 include header files of the simulator classes
-#include "Accelerator.hh"
-#include "CPU.hh"
-
-// Step 2. Inherit SimTop to create your own top-level simulation class
-class TestSystemTop : public SimTop {
-public:
-	TestSystemTop() : SimTop() {}
-	void registerSimulators() override {
-		// Create simulators
-		SimBase* cpu         = (SimBase*)new CPU("CPU");
-		SimBase* accelerator = (SimBase*)new Accelerator("Accelerator");
-
-		// register Simulators
-		this->addSimulator(cpu);
-		this->addSimulator(accelerator);
-
-		cpu->addDownStream(accelerator, "DSAccelerator");
-		accelerator->addUpStream(cpu, "USCPU");
-
-		// connect SimChannels
-		/* simA -> simB */
-		ChannelPortManager::ConnectPort(cpu, accelerator, "DSAccelerator", "USCPU");
-		/* simB -> simA */
-		ChannelPortManager::ConnectPort(accelerator, cpu, "USCPU", "DSAccelerator");
-	}
-};
+#include "TestSystemTop.hh"
 
 int main(int argc, char** argv) {
 	// Step 3. instantiate a top-level simulation instance

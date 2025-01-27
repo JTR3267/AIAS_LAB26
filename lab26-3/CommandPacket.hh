@@ -1,3 +1,4 @@
+
 /*
  * Copyright 2023-2024 Playlab/ACAL
  *
@@ -14,18 +15,24 @@
  * limitations under the License.
  */
 
-#include "CompletionPacket.hh"
+#ifndef SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#define SRC_BASE_INCLUDE_COMMANDPACKET_HH_
 
-#include "CPU.hh"
+#include "ACALSim.hh"
+using namespace acalsim;
 
-void CompletionPacket::visit(Tick _when, SimModule& _module) {
-	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";
-}
+class CommandPacket : public SimPacket {
+public:
+	CommandPacket(uint32_t _cmd_id) : SimPacket(), cmd_id(_cmd_id) {}
+	~CommandPacket() {}
 
-void CompletionPacket::visit(Tick _when, SimBase& _simulator) {
-	LABELED_INFO("Cmd-" + std::to_string(this->cmd_id_))
-	    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
+	void     visit(Tick _when, SimModule& _module) override;
+	void     visit(Tick _when, SimBase& _simulator) override;
+	uint32_t getCommandID() { return this->cmd_id; }
 
-	// Generator handler()";
-	dynamic_cast<CPU*>(&_simulator)->handler(this);
-}
+private:
+	// For logging and validation purposes
+	uint32_t cmd_id;
+};
+
+#endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_

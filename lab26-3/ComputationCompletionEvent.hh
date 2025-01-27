@@ -14,30 +14,33 @@
  * limitations under the License.
  */
 
-/* @file
- * TrafficEvent Interface
- */
-
-#ifndef SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
-#define SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
+#ifndef SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#define SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
 
 #include <functional>
 #include <iostream>
 #include <string>
 
 #include "ACALSim.hh"
+#include "Accelerator.hh"
+
 using namespace acalsim;
 
-#include "CPU.hh"
-
-class SendCommandEvent : public SimEvent {
+class ComputationCompletionEvent : public SimEvent {
 public:
-	SendCommandEvent(SimBase* _sim) : SimEvent(), sim_(_sim) {}
+	ComputationCompletionEvent() : SimEvent() {}
+	~ComputationCompletionEvent() {}
 
 	void process() override;
+	void renew(Accelerator* _accl, uint32_t _cmd_id) {
+		accl_  = _accl;
+		cmd_id = _cmd_id;
+	};
+	uint32_t getCommandID() { return this->cmd_id; };
 
 private:
-	SimBase* sim_;
+	Accelerator* accl_;
+	uint32_t     cmd_id;
 };
 
-#endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
+#endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_

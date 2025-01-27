@@ -16,7 +16,6 @@
 
 #include "Accelerator.hh"
 
-
 void Accelerator::processCommand() {}
 
 void Accelerator::completeCommand() {}

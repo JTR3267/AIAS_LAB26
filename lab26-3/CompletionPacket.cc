@@ -13,5 +13,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "SendCommandEvent.hh"
-void SendCommandEvent::process() { dynamic_cast<CPU*>(this->sim_)->issueCommand(); }
+
+#include "CompletionPacket.hh"
+
+#include "CPU.hh"
+
+void CompletionPacket::visit(Tick _when, SimModule& _module) {
+	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";
+}
+
+void CompletionPacket::visit(Tick _when, SimBase& _simulator) {
+	LABELED_INFO("Cmd-" + std::to_string(this->getCommandID()))
+	    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
+
+	// Generator handler()";
+	dynamic_cast<CPU*>(&_simulator)->handler(this);
+}
