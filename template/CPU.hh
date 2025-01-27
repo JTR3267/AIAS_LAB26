@@ -1,4 +1,3 @@
-
 /*
  * Copyright 2023-2024 Playlab/ACAL
  *
@@ -15,32 +14,26 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMMANDPACKET_HH_
-#define SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#ifndef SRC_BASE_INCLUDE_CPU_HH_
+#define SRC_BASE_INCLUDE_CPU_HH_
 
+#include <string>
 #include "ACALSim.hh"
+#include "Command.hh"
+
 using namespace acalsim;
 
-struct Command {
-	int      id_;
-	uint32_t matrix_a_addr_;
-	uint32_t matrixA_size;
-	uint32_t matrixB_addr;
-	uint32_t matrixB_size;
-	uint32_t matrixC_addr;
-	uint32_t matrixC_size;
-};
-
-class CommandPacket : public SimPacket {
+class CPU : public CPPSimBase {
 public:
-	CommandPacket() : SimPacket() {}
-	~CommandPacket() {}
+	CPU(std::string name_ = "CPU") : CPPSimBase(name_) { CLASS_INFO << "Constructing CPU"; }
+	~CPU() {}
 
-	void visit(Tick when, SimModule& module) override;
-	void visit(Tick when, SimBase& simulator) override;
-
+	void          init();
+	void          cleanup();
 private:
-	Command command;
+	std::queue<Command> cmd_queue_;
+	std::vector<bool>   comp_record_;
+	int                 cmd_num_ = 5;
 };
 
-#endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#endif  // SRC_BASE_INCLUDE_CPU_HH_

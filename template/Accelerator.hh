@@ -14,25 +14,23 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
-#define SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#ifndef SRC_BASE_INCLUDE_ACCELERATOR_HH_
+#define SRC_BASE_INCLUDE_ACCELERATOR_HH_
 
-#include <functional>
-#include <iostream>
 #include <string>
 
 #include "ACALSim.hh"
-
 using namespace acalsim;
 
-class ComputationCompletionEvent : public SimEvent {
+#include "Command.hh"
+
+class Accelerator : public CPPSimBase {
 public:
-	ComputationCompletionEvent() : SimEvent() {}
-	~ComputationCompletionEvent() {}
+	Accelerator(std::string name = "Accelerator") : CPPSimBase(name) { CLASS_INFO << "Constructing Accelerator..."; }
+	~Accelerator() {}
 
-	void process() override;
-
-private:
+	void processCommand();
+	void completeCommand();
 };
 
-#endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_
