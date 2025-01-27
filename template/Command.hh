@@ -1,11 +1,10 @@
-
 #ifndef SRC_BASE_INCLUDE_COMMAND_HH_
 #define SRC_BASE_INCLUDE_COMMAND_HH_
 
 #include "ACALSim.hh"
 
 struct matDim {
-	uint32_t hight_;
+	uint32_t height_;
 	uint32_t width_;
 };
 
