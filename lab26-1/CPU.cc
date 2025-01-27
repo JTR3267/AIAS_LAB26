@@ -21,6 +21,7 @@
 void CPU::init() {
 	static unsigned int r_seed    = 1028;
 	Tick                rand_tick = 0;
+	this->comp_record             = std::vector<bool>(his->cmd_num, false);
 	for (int i = 0; i < this->cmd_num; i++) {
 		uint32_t addrA = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addrB = (rand_r(&r_seed) >> 2) << 2;
@@ -48,7 +49,19 @@ void CPU::init() {
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
 }
 
-void CPU::handler(CompletionPacket* compPkt) { receiveCompletion(); }
+void CPU::cleanup() {
+	bool correct = true;
+
+	for (int i = 0; i < this->comp_record.size(); i++) { correct |= this->comp_record.at(i); }
+
+	if (correct) {
+		CLASS_INFO << "All response is received. Simulation is correct";
+	} else {
+		CLASS_ERROR << "There is some response missed. Simulation is wrong";
+	}
+}
+
+void CPU::handler(CompletionPacket* compPkt) { receiveCompletion(compPkt->getCommandID()); }
 
 void CPU::issueCommand() {
 	Command cmd = cmd_queue.front();
@@ -65,4 +78,7 @@ void CPU::issueCommand() {
 	cmd_queue.pop();
 }
 
-void CPU::receiveCompletion() {}
+void CPU::receiveCompletion(int _cmd_id) {
+	LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[CPU] Receives the completion response from Accelerator.";
+	this->comp_record[_cmd_id] = true;
+}
