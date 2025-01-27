@@ -43,9 +43,7 @@ void CPU::init() {
 		cmd_queue.push(cmd);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
-	Command cmd = this->cmd_queue.front();
-	this->cmd_queue.pop();
-	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this, cmd);
+	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
 	this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
 }
 
@@ -59,7 +57,7 @@ void CPU::step() {
 void CPU::cleanup() {
 	bool correct = true;
 
-	for (int i = 0; i < this->cmd_num; i++) { correct |= this->comp_queue.get(i); }
+	for (int i = 0; i < this->cmd_num; i++) { correct |= this->completion_table[i]; }
 
 	if (correct) {
 		CLASS_INFO << "All response is received. Simulation is correct";
@@ -68,20 +66,18 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::sendCommandToInterface(Command cmd) { this->if_queue.push(cmd); }
-
 void CPU::handler(CompletionPacket* compPkt) {
 	int id = compPkt->getCommandID();
 
 	LABELED_INFO("Cmd-" + std::to_string(id)) << "[CPU] Receives the completion response from Accelerator.";
 
-	if (this->comp_queue.contains(id)) {
-		bool isAlreadyResp = this->comp_queue.get(id);
+	auto it = this->completion_table.find(id);
+	if (it != this->completion_table.end()) {
+		bool isAlreadyResp = it->second;
 		if (isAlreadyResp) {
 			CLASS_ERROR << "There is duplicate response! | command id = " << std::to_string(id);
 		} else {
-			this->comp_queue.remove(id);
-			this->comp_queue.add(id, true);
+			it->second = true;
 		}
 	} else {
 		CLASS_ERROR << "There is no corresponding request! | command id = " << std::to_string(id);
@@ -89,33 +85,29 @@ void CPU::handler(CompletionPacket* compPkt) {
 }
 
 void CPU::masterPortRetry(const std::string& portName) {
-	if (!this->if_queue.empty()) { this->issueCommand(); }
+	if (!this->cmd_queue.empty()) {
+		if (!this->cmd_queue.empty()) {
+			SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
+			this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
+		}
+	}
 }
 
 void CPU::issueCommand() {
-	if (!this->if_queue.empty()) {
-		Command        if_cmd = this->if_queue.front();
-		CommandPacket* cmdPkt = new CommandPacket(if_cmd);
+	Command        cmd    = this->cmd_queue.front();
+	CommandPacket* cmdPkt = new CommandPacket(cmd);
 
+	LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
+
+	if (this->m_port->isPushReady()) {
+		this->m_port->push(cmdPkt);
 		LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
-		    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
-
-		if (this->m_port->isPushReady()) {
-			LABELED_ASSERT_MSG(this->m_port->push(cmdPkt), this->getName(),
-			                   "Failed to push the CommandPacket to the OutPort.");
-			LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
-			    << "[CPU] Successfully push the CommandPacket into MasterPort";
-			this->comp_queue.add(cmdPkt->getCmd().id, false);
-			this->if_queue.pop();
-			if (!this->cmd_queue.empty()) {
-				Command cmd = this->cmd_queue.front();
-				this->cmd_queue.pop();
-				SendCommandEvent* sendCmdEvent = new SendCommandEvent(this, cmd);
-				this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
-			}
-		} else {
-			LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
-			    << "[CPU] Failed to push the CommandPacket into MasterPort";
-		}
+		    << "[CPU] Successfully push the CommandPacket into MasterPort";
+		this->completion_table.insert(std::pair<int, bool>(cmdPkt->getCmd().id, false));
+		this->cmd_queue.pop();
+	} else {
+		LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+		    << "[CPU] Failed to push the CommandPacket into MasterPort";
 	}
 }

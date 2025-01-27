@@ -22,6 +22,8 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
+#include <unordered_map>
+
 #include "CommandPacket.hh"
 #include "CompletionPacket.hh"
 #include "SendCommandEvent.hh"
@@ -37,7 +39,6 @@ public:
 
 	void handler(CompletionPacket* compPkt);
 	void issueCommand();
-	void sendCommandToInterface(Command cmd);
 
 	void init() final;
 	void step() final;
@@ -50,9 +51,8 @@ private:
 	acalsim::MasterPort* m_port;
 	acalsim::SlavePort*  s_port;
 
-	std::queue<Command>         cmd_queue;
-	std::queue<Command>         if_queue;
-	UnorderedRequestQueue<bool> comp_queue;
+	std::queue<Command>           cmd_queue;
+	std::unordered_map<int, bool> completion_table;
 
 	int cmd_num;
 };
