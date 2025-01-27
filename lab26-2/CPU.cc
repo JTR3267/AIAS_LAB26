@@ -43,7 +43,9 @@ void CPU::init() {
 		cmd_queue.push(cmd);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
-	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
+	Command cmd = this->cmd_queue.front();
+	this->cmd_queue.pop();
+	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this, cmd);
 	this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
 }
 
@@ -66,6 +68,8 @@ void CPU::cleanup() {
 	}
 }
 
+void CPU::sendCommandToInterface(Command cmd) { this->if_queue.push(cmd); }
+
 void CPU::handler(CompletionPacket* compPkt) {
 	int id = compPkt->getCommandID();
 
@@ -75,7 +79,6 @@ void CPU::handler(CompletionPacket* compPkt) {
 		bool isAlreadyResp = this->comp_queue.get(id);
 		if (isAlreadyResp) {
 			CLASS_ERROR << "There is duplicate response! | command id = " << std::to_string(id);
-			;
 		} else {
 			this->comp_queue.remove(id);
 			this->comp_queue.add(id, true);
@@ -86,13 +89,13 @@ void CPU::handler(CompletionPacket* compPkt) {
 }
 
 void CPU::masterPortRetry(const std::string& portName) {
-	if (!this->cmd_queue.empty()) { this->issueCommand(); }
+	if (!this->if_queue.empty()) { this->issueCommand(); }
 }
 
 void CPU::issueCommand() {
-	if (!this->cmd_queue.empty()) {
-		Command        cmd    = this->cmd_queue.front();
-		CommandPacket* cmdPkt = new CommandPacket(cmd);
+	if (!this->if_queue.empty()) {
+		Command        if_cmd = this->if_queue.front();
+		CommandPacket* cmdPkt = new CommandPacket(if_cmd);
 
 		LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
 		    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
@@ -103,12 +106,16 @@ void CPU::issueCommand() {
 			LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
 			    << "[CPU] Successfully push the CommandPacket into MasterPort";
 			this->comp_queue.add(cmdPkt->getCmd().id, false);
-			this->cmd_queue.pop();
+			this->if_queue.pop();
+			if (!this->cmd_queue.empty()) {
+				Command cmd = this->cmd_queue.front();
+				this->cmd_queue.pop();
+				SendCommandEvent* sendCmdEvent = new SendCommandEvent(this, cmd);
+				this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
+			}
 		} else {
 			LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
 			    << "[CPU] Failed to push the CommandPacket into MasterPort";
 		}
-	} else {
-		CLASS_ERROR << "Command queue is already empty!";
 	}
 }

@@ -16,4 +16,7 @@
 
 #include "SendCommandEvent.hh"
 
-void SendCommandEvent::process() { dynamic_cast<CPU*>(this->sim)->issueCommand(); }
+void SendCommandEvent::process() {
+	dynamic_cast<CPU*>(this->sim)->sendCommandToInterface(this->cmd);
+	dynamic_cast<CPU*>(this->sim)->issueCommand();
+}

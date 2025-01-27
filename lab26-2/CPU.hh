@@ -37,7 +37,7 @@ public:
 
 	void handler(CompletionPacket* compPkt);
 	void issueCommand();
-	void receiveCompletion();
+	void sendCommandToInterface(Command cmd);
 
 	void init() final;
 	void step() final;
@@ -51,6 +51,7 @@ private:
 	acalsim::SlavePort*  s_port;
 
 	std::queue<Command>         cmd_queue;
+	std::queue<Command>         if_queue;
 	UnorderedRequestQueue<bool> comp_queue;
 
 	int cmd_num;
