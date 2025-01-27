@@ -22,8 +22,8 @@
 using namespace acalsim;
 
 struct Command {
-	int      id;
-	uint32_t matrixA_addr;
+	int      id_;
+	uint32_t matrix_a_addr_;
 	uint32_t matrixA_size;
 	uint32_t matrixB_addr;
 	uint32_t matrixB_size;

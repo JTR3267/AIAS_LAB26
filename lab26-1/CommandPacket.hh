@@ -22,31 +22,31 @@
 using namespace acalsim;
 
 struct matDim {
-	uint32_t hight;
-	uint32_t width;
+	uint32_t hight_;
+	uint32_t width_;
 };
 
 struct Command {
-	int      id;
-	uint32_t matrixA_addr;
-	matDim   matrixA_size;
-	uint32_t matrixB_addr;
-	matDim   matrixB_size;
-	uint32_t matrixC_addr;
-	matDim   matrixC_size;
+	int      id_;
+	uint32_t matrix_a_addr_;
+	matDim   matrix_a_size_;
+	uint32_t matrix_b_addr_;
+	matDim   matrix_b_size_;
+	uint32_t matrix_c_addr_;
+	matDim   matrix_c_size_;
 };
 
 class CommandPacket : public SimPacket {
 public:
-	CommandPacket(Command _command) : SimPacket(), command(_command) {}
+	CommandPacket(Command _command) : SimPacket(), command_(_command) {}
 	~CommandPacket() {}
 
-	void     visit(Tick when, SimModule& module) override;
-	void     visit(Tick when, SimBase& simulator) override;
-	Command& getCmd() { return command; }
+	void     visit(Tick _when, SimModule& _module) override;
+	void     visit(Tick _when, SimBase& _simulator) override;
+	Command& getCmd() { return this->command_; }
 
 private:
-	Command command;
+	Command command_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_
