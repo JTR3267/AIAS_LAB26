@@ -23,5 +23,9 @@ void CommandPacket::visit(Tick when, SimModule& module) {
 }
 
 void CommandPacket::visit(Tick when, SimBase& simulator) {
-	if (auto accelerator = dynamic_cast<Accelerator*>(&simulator)) { accelerator->handler(this); }
+	if (auto accelerator = dynamic_cast<Accelerator*>(&simulator)) {
+		LABELED_INFO("Cmd-" + std::to_string(this->getCmd().id))
+		    << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";
+		accelerator->handler(this);
+	}
 }

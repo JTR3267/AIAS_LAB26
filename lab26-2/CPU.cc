@@ -69,7 +69,7 @@ void CPU::cleanup() {
 void CPU::handler(CompletionPacket* compPkt) {
 	int id = compPkt->getCommandID();
 
-	CLASS_INFO << "Response from Accelerator | command id = " << std::to_string(id);
+	LABELED_INFO("Cmd-" + std::to_string(id)) << "[CPU] Receives the completion response from Accelerator.";
 
 	if (this->comp_queue.contains(id)) {
 		bool isAlreadyResp = this->comp_queue.get(id);
@@ -82,12 +82,11 @@ void CPU::handler(CompletionPacket* compPkt) {
 		}
 	} else {
 		CLASS_ERROR << "There is no corresponding request! | command id = " << std::to_string(id);
-		;
 	}
 }
 
 void CPU::masterPortRetry(const std::string& portName) {
-	if (!this->cmd_queue.empty()) this->issueCommand();
+	if (!this->cmd_queue.empty()) { this->issueCommand(); }
 }
 
 void CPU::issueCommand() {
@@ -95,16 +94,19 @@ void CPU::issueCommand() {
 		Command        cmd    = this->cmd_queue.front();
 		CommandPacket* cmdPkt = new CommandPacket(cmd);
 
+		LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+		    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
+
 		if (this->m_port->isPushReady()) {
 			LABELED_ASSERT_MSG(this->m_port->push(cmdPkt), this->getName(),
 			                   "Failed to push the CommandPacket to the OutPort.");
-			CLASS_INFO << "Successfully push command packet | command id = " << std::to_string(cmdPkt->getCmd().id);
+			LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+			    << "[CPU] Successfully push the CommandPacket into MasterPort";
 			this->comp_queue.add(cmdPkt->getCmd().id, false);
 			this->cmd_queue.pop();
-			SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
-			if (!this->cmd_queue.empty()) this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
 		} else {
-			CLASS_INFO << "Failed to push command packet | command id = " << std::to_string(cmdPkt->getCmd().id);
+			LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+			    << "[CPU] Failed to push the CommandPacket into MasterPort";
 		}
 	} else {
 		CLASS_ERROR << "Command queue is already empty!";

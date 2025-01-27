@@ -23,5 +23,9 @@ void CompletionPacket::visit(Tick when, SimModule& module) {
 }
 
 void CompletionPacket::visit(Tick when, SimBase& simulator) {
-	if (auto cpu = dynamic_cast<CPU*>(&simulator)) { cpu->handler(this); }
+	if (auto cpu = dynamic_cast<CPU*>(&simulator)) {
+		LABELED_INFO("Cmd-" + std::to_string(this->cmd_id))
+		    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
+		cpu->handler(this);
+	}
 }

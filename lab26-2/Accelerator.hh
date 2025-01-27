@@ -42,8 +42,6 @@ public:
 	void step() final;
 
 	void handler(CommandPacket* cmdPkt);
-	void processCommand();
-	void completeCommand();
 	void resetStatus() { this->status = Status::IDLE; }
 
 	uint32_t getMatrixMulLatency(uint32_t M, uint32_t K, uint32_t N) {

@@ -26,17 +26,15 @@ void Accelerator::step() {
 
 void Accelerator::handler(CommandPacket* cmdPkt) {
 	Command& cmd = cmdPkt->getCmd();
-	CLASS_INFO << "Accelerator receive command | id = " << cmd.id;
-
+	LABELED_INFO("Cmd-" + std::to_string(cmd.id)) << "[Accelerator] receives CommandPacket from CPU.";
+	LABELED_INFO("Cmd-" + std::to_string(cmd.id)) << "[Accelerator] process the command.";
 	uint32_t latency =
 	    this->getMatrixMulLatency(cmd.matrixA_size.hight, cmd.matrixB_size.hight, cmd.matrixB_size.width);
 
 	ComputationEvent* compuEvent = new ComputationEvent(this, cmd.id);
-	CLASS_INFO << "Accelerator computation starts | command id = " << cmd.id;
 
 	this->schedule(compuEvent, top->getGlobalTick() + latency);
+	LABELED_INFO("Cmd-" + std::to_string(cmd.id))
+	    << "[Accelerator] schedules the ComputationEvent at Tick = " << std::to_string(top->getGlobalTick() + latency)
+	    << ".";
 }
-
-void Accelerator::processCommand() {}
-
-void Accelerator::completeCommand() {}

@@ -17,15 +17,15 @@
 #include "ComputationEvent.hh"
 
 void ComputationEvent::process() {
-	CLASS_INFO << "Computation is completed | command id = " << this->cmd_id;
-
+	LABELED_INFO("Cmd-" + std::to_string(this->cmd_id)) << "[Accelerator] Computation is completed.";
 	CompletionPacket* compPkt     = new CompletionPacket(this->cmd_id);
 	Accelerator*      accelerator = dynamic_cast<Accelerator*>(this->sim);
 
 	if (accelerator->getMasterPort("accelerator-m")->isPushReady()) {
 		LABELED_ASSERT_MSG(accelerator->getMasterPort("accelerator-m")->push(compPkt), accelerator->getName(),
 		                   "Failed to push the CompletionPacket to the OutPort.");
-		CLASS_INFO << "Accelerator send completion packet to cpu | command id = " << this->cmd_id;
+		LABELED_INFO("Cmd-" + std::to_string(this->cmd_id))
+		    << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 		accelerator->resetStatus();
 	} else {
 		LABELED_ERROR("Accelerator") << "Accelerator cannot push packet to cpu !";
