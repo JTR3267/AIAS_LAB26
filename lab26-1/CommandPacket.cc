@@ -22,7 +22,6 @@ void CommandPacket::visit(Tick _when, SimModule& _module) {
 	CLASS_ERROR << "void CommandPacket::visit(SimModule& module)is not implemented yet!";
 }
 
-
 void CommandPacket::visit(Tick _when, SimBase& _simulator) {
 	LABELED_INFO("Cmd-" + std::to_string(this->getCommandID()))
 	    << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";

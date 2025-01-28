@@ -21,14 +21,13 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-
 class CommandPacket : public SimPacket {
 public:
 	CommandPacket(uint32_t _cmd_id) : SimPacket(), cmd_id(_cmd_id) {}
 	~CommandPacket() {}
 
-	void     visit(Tick _when, SimModule& _module) override;
-	void     visit(Tick _when, SimBase& _simulator) override;
+	void visit(Tick _when, SimModule& _module) override;
+	void visit(Tick _when, SimBase& _simulator) override;
 
 	uint32_t getCommandID() { return this->cmd_id; }
 

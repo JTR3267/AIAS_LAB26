@@ -30,6 +30,7 @@ public:
 	void     visit(Tick _when, SimModule& _module) override;
 	void     visit(Tick _when, SimBase& _simulator) override;
 	Command& getCmd() { return this->command_; }
+	int      getCommandID() { return this->getCmd().id_; }
 
 private:
 	Command command_;

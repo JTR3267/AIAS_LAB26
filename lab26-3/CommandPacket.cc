@@ -22,19 +22,10 @@ void CommandPacket::visit(Tick _when, SimModule& _module) {
 	CLASS_ERROR << "void CommandPacket::visit(SimModule& module)is not implemented yet!";
 }
 
-<<<<<<<< HEAD:lab26-1/CommandPacket.cc
-void CommandPacket::visit(Tick __acos, SimBase& _simulator) {
-	LABELED_INFO("Cmd-" + std::to_string(this->command_.id_))
-========
 void CommandPacket::visit(Tick _when, SimBase& _simulator) {
 	LABELED_INFO("Cmd-" + std::to_string(this->getCommandID()))
->>>>>>>> 67df5df (feat: merge lab26-3):lab26-3/CommandPacket.cc
 	    << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";
 
 	// Generator handler()";
 	dynamic_cast<Accelerator*>(&_simulator)->handler(this);
-<<<<<<<< HEAD:lab26-1/CommandPacket.cc
 }
-========
-}
->>>>>>>> 67df5df (feat: merge lab26-3):lab26-3/CommandPacket.cc

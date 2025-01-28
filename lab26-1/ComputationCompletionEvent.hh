@@ -36,6 +36,7 @@ public:
 		accl_ = _accl;
 		cmd_  = _cmd;
 	};
+	int getCommandID() { return this->cmd_->id_; }
 
 private:
 	Accelerator* accl_;

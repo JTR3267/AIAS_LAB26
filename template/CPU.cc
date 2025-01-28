@@ -37,8 +37,7 @@ void CPU::init() {
 		               .matrix_b_addr_ = addr_b,
 		               .matrix_b_size_ = {K, N},
 		               .matrix_c_addr_ = addr_c,
-		               .matrix_c_size_ = {M, N}
-					   };
+		               .matrix_c_size_ = {M, N}};
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
 }
