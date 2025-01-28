@@ -30,10 +30,10 @@ using namespace acalsim;
 
 #include "CPU.hh"
 
+
 class SendCommandEvent : public SimEvent {
 public:
 	SendCommandEvent(SimBase* _sim) : SimEvent(), sim_(_sim) {}
-
 	void process() override;
 
 private:

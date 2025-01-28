@@ -16,7 +16,6 @@
 
 #include "CPU.hh"
 
-
 void CPU::init() {
 	static unsigned int r_seed    = 1028;
 	Tick                rand_tick = 0;

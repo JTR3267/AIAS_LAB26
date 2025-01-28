@@ -20,6 +20,7 @@
 
 #include "ACALSim.hh"
 using namespace acalsim;
+<<<<<<<< HEAD:lab26-1/CommandPacket.hh
 #include "Command.hh"
 
 class CommandPacket : public SimPacket {
