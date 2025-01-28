@@ -43,7 +43,8 @@ void CPU::init() {
 		cmd_queue.push(cmd);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
-	SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
+	auto              rc           = top->getRecycleContainer();
+	SendCommandEvent* sendCmdEvent = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
 	this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
 }
 
@@ -82,20 +83,24 @@ void CPU::handler(CompletionPacket* compPkt) {
 	} else {
 		CLASS_ERROR << "There is no corresponding request! | command id = " << std::to_string(id);
 	}
+	top->getRecycleContainer()->recycle(compPkt);
 }
 
 void CPU::masterPortRetry(const std::string& portName) {
 	if (!this->cmd_queue.empty()) {
 		if (!this->cmd_queue.empty()) {
-			SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
+			auto              rc           = top->getRecycleContainer();
+			SendCommandEvent* sendCmdEvent = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
 			this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
 		}
 	}
 }
 
 void CPU::issueCommand() {
+	auto rc = top->getRecycleContainer();
+
 	Command        cmd    = this->cmd_queue.front();
-	CommandPacket* cmdPkt = new CommandPacket(cmd);
+	CommandPacket* cmdPkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd);
 
 	LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
 	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";

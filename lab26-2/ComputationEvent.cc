@@ -18,11 +18,14 @@
 
 void ComputationEvent::process() {
 	LABELED_INFO("Cmd-" + std::to_string(this->cmd_id)) << "[Accelerator] Computation is completed.";
-	CompletionPacket* compPkt     = new CompletionPacket(this->cmd_id);
-	Accelerator*      accelerator = dynamic_cast<Accelerator*>(this->sim);
+
+	auto rc = top->getRecycleContainer();
+
+	CompletionPacket* completionPkt = rc->acquire<CompletionPacket>(&CompletionPacket::renew, this->cmd_id);
+	Accelerator*      accelerator   = dynamic_cast<Accelerator*>(this->sim);
 
 	if (accelerator->getMasterPort("accelerator-m")->isPushReady()) {
-		accelerator->getMasterPort("accelerator-m")->push(compPkt);
+		accelerator->getMasterPort("accelerator-m")->push(completionPkt);
 		LABELED_INFO("Cmd-" + std::to_string(this->cmd_id))
 		    << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 		accelerator->resetStatus();

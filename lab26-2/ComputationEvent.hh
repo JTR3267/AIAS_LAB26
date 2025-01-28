@@ -30,10 +30,16 @@ using namespace acalsim;
 
 class ComputationEvent : public SimEvent {
 public:
-	ComputationEvent(SimBase* _sim, int _cmd_id) : SimEvent(), sim(_sim), cmd_id(_cmd_id) {}
+	ComputationEvent() {}
+	ComputationEvent(SimBase* _sim, int _cmd_id) : SimEvent(), sim(_sim), cmd_id(_cmd_id) { this->clearFlags(Managed); }
 	~ComputationEvent() {}
 
 	void process() override;
+
+	void renew(SimBase* _sim, int _cmd_id) {
+		this->sim    = _sim;
+		this->cmd_id = _cmd_id;
+	}
 
 private:
 	SimBase* sim;

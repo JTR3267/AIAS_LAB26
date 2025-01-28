@@ -31,10 +31,12 @@ void Accelerator::handler(CommandPacket* cmdPkt) {
 	uint32_t latency =
 	    this->getMatrixMulLatency(cmd.matrixA_size.hight, cmd.matrixB_size.hight, cmd.matrixB_size.width);
 
-	ComputationEvent* compuEvent = new ComputationEvent(this, cmd.id);
+	auto              rc         = top->getRecycleContainer();
+	ComputationEvent* compuEvent = rc->acquire<ComputationEvent>(&ComputationEvent::renew, this, cmd.id);
 
 	this->schedule(compuEvent, top->getGlobalTick() + latency);
 	LABELED_INFO("Cmd-" + std::to_string(cmd.id))
 	    << "[Accelerator] schedules the ComputationEvent at Tick = " << std::to_string(top->getGlobalTick() + latency)
 	    << ".";
+	rc->recycle(cmdPkt);
 }

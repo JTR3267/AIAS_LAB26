@@ -22,12 +22,15 @@ using namespace acalsim;
 
 class CompletionPacket : public SimPacket {
 public:
+	CompletionPacket() {}
 	CompletionPacket(int _cmd_id) : SimPacket(), cmd_id(_cmd_id) {}
 
 	void visit(Tick when, SimModule& module) override;
 	void visit(Tick when, SimBase& simulator) override;
 
 	int getCommandID() { return this->cmd_id; }
+
+	void renew(int _cmd_id) { this->cmd_id = _cmd_id; }
 
 private:
 	int cmd_id;

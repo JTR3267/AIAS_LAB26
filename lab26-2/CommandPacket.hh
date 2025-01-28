@@ -38,6 +38,7 @@ struct Command {
 
 class CommandPacket : public SimPacket {
 public:
+	CommandPacket() {}
 	CommandPacket(Command _command) : SimPacket(), command(_command) {}
 	~CommandPacket() {}
 
@@ -45,6 +46,8 @@ public:
 	void visit(Tick when, SimBase& simulator) override;
 
 	Command& getCmd() { return command; }
+
+	void renew(Command _command) { this->command = _command; }
 
 private:
 	Command command;
