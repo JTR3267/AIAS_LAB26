@@ -14,25 +14,10 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
-#define SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#include "ComputationCompletionEvent.hh"
 
-#include <functional>
-#include <iostream>
-#include <string>
-
-#include "ACALSim.hh"
-
-using namespace acalsim;
-
-class ComputationEvent : public SimEvent {
-public:
-	ComputationEvent() : SimEvent() {}
-	~ComputationEvent() {}
-
-	void process() override;
-
-private:
-};
-
-#endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+void ComputationCompletionEvent::process() {
+	LABELED_INFO("Cmd-" + std::to_string(this->getCommandID()))
+	    << "[ComputationCompletionEvent] process() invokes  Accelerator::completeCommand().";
+	this->accl_->completeCommand(this->getCommandID());
+}

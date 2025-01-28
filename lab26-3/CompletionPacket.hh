@@ -14,6 +14,23 @@
  * limitations under the License.
  */
 
-#include "ComputationEvent.hh"
+#ifndef SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
+#define SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
 
-void ComputationEvent::process() {}
+#include "ACALSim.hh"
+using namespace acalsim;
+
+class CompletionPacket : public SimPacket {
+public:
+	CompletionPacket(int _cmd_id) : SimPacket(), cmd_id(_cmd_id) {}
+
+	void visit(Tick _when, SimModule& _module) override;
+	void visit(Tick _when, SimBase& _simulator) override;
+
+	uint32_t getCommandID() { return this->cmd_id; }
+
+private:
+	uint32_t cmd_id;
+};
+
+#endif  // SRC_BASE_INCLUDE_DATAREQ_HH_

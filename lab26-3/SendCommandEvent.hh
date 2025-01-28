@@ -1,4 +1,3 @@
-
 /*
  * Copyright 2023-2024 Playlab/ACAL
  *
@@ -15,32 +14,32 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMMANDPACKET_HH_
-#define SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+/* @file
+ * TrafficEvent Interface
+ */
+
+#ifndef SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
+#define SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
+
+#include <functional>
+#include <iostream>
+#include <string>
 
 #include "ACALSim.hh"
 using namespace acalsim;
 
-struct Command {
-	int      id;
-	uint32_t matrixA_addr;
-	uint32_t matrixA_size;
-	uint32_t matrixB_addr;
-	uint32_t matrixB_size;
-	uint32_t matrixC_addr;
-	uint32_t matrixC_size;
-};
+#include "CPU.hh"
+#include "common.hh"
 
-class CommandPacket : public SimPacket {
+class SendCommandEvent : public SimEvent {
 public:
-	CommandPacket() : SimPacket() {}
-	~CommandPacket() {}
+	SendCommandEvent(SimBase* _sim, Command _cmd) : SimEvent(), sim(_sim), cmd(_cmd) {}
 
-	void visit(Tick when, SimModule& module) override;
-	void visit(Tick when, SimBase& simulator) override;
+	void process() override;
 
 private:
-	Command command;
+	SimBase* sim;
+	Command  cmd;
 };
 
-#endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
