@@ -22,14 +22,13 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "CommandPacket.hh"
+#include "Command.hh"
 
 class Accelerator : public CPPSimBase {
 public:
 	Accelerator(std::string name = "Accelerator") : CPPSimBase(name) { CLASS_INFO << "Constructing Accelerator..."; }
 	~Accelerator() {}
 
-	void handler(CommandPacket* cmdPkt);
 	void processCommand();
 	void completeCommand();
 };

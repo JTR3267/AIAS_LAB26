@@ -14,10 +14,8 @@
  * limitations under the License.
  */
 
-#include "CPU.hh"
+#include "Accelerator.hh"
 
-void CPU::handler(CompletionPacket* compPkt) {}
+void Accelerator::processCommand() {}
 
-void CPU::issueCommand() {}
-
-void CPU::receiveCompletion() {}
+void Accelerator::completeCommand() {}

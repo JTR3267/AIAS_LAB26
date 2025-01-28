@@ -14,10 +14,18 @@
  * limitations under the License.
  */
 
-#include "CommandPacket.hh"
+#include "CompletionPacket.hh"
 
-void CommandPacket::visit(Tick when, SimModule& module) {
-	CLASS_ERROR << "void CommandPacket::visit(SimModule& module)is not implemented yet!";
+#include "CPU.hh"
+
+void CompletionPacket::visit(Tick _when, SimModule& _module) {
+	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";
 }
 
-void CommandPacket::visit(Tick when, SimBase& simulator) {}
+void CompletionPacket::visit(Tick _when, SimBase& _simulator) {
+	LABELED_INFO("Cmd-" + std::to_string(this->getCommandID()))
+	    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
+
+	// Generator handler()";
+	dynamic_cast<CPU*>(&_simulator)->handler(this);
+}

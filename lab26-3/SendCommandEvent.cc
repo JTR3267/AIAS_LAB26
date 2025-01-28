@@ -13,22 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "SendCommandEvent.hh"
 
-#ifndef SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
-#define SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
-
-#include "ACALSim.hh"
-using namespace acalsim;
-
-class CompletionPacket : public SimPacket {
-public:
-	CompletionPacket() : SimPacket() {}
-
-	void visit(Tick when, SimModule& module) override;
-	void visit(Tick when, SimBase& simulator) override;
-
-private:
-	int id;
-};
-
-#endif  // SRC_BASE_INCLUDE_DATAREQ_HH_
+void SendCommandEvent::process() { dynamic_cast<CPU*>(this->sim)->issueCommand(this->cmd); }

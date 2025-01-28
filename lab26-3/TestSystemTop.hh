@@ -14,10 +14,23 @@
  * limitations under the License.
  */
 
-#include "Accelerator.hh"
+#include "ACALSim.hh"
+using namespace acalsim;
 
-void Accelerator::handler(CommandPacket* cmdPkt) {}
+// Step 1 include header files of the simulator classes
+#include "common.hh"
 
-void Accelerator::processCommand() {}
+// Step 2. Inherit SimTop to create your own top-level simulation class
+class TestSystemTop : public SimTop {
+public:
+	TestSystemTop() : SimTop() {}
 
-void Accelerator::completeCommand() {}
+	void preSimInitSetup() override;
+
+	std::shared_ptr<acalsim::SharedContainer<CommandQueue>> getCommandQueuePtr();
+
+	void registerSimulators() override;
+
+private:
+	std::shared_ptr<acalsim::SharedContainer<CommandQueue>> commandQueuePtr;
+};

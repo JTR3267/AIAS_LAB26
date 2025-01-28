@@ -1,0 +1,55 @@
+/*
+ * Copyright 2023-2024 Playlab/ACAL
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "CPU.hh"
+
+void CPU::init() {
+	static unsigned int r_seed    = 1028;
+	Tick                rand_tick = 0;
+	this->comp_record_            = std::vector<bool>(this->cmd_num_, false);
+	for (int i = 0; i < this->cmd_num_; i++) {
+		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
+
+		uint32_t M = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t K = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t N = (rand_r(&r_seed) % 8) * 2 + 2;
+
+		CLASS_INFO << "Init command | id = " << i;
+
+		Command cmd = {.id_            = i,
+		               .matrix_a_addr_ = addr_a,
+		               .matrix_a_size_ = {M, K},
+		               .matrix_b_addr_ = addr_b,
+		               .matrix_b_size_ = {K, N},
+		               .matrix_c_addr_ = addr_c,
+		               .matrix_c_size_ = {M, N}};
+	}
+	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
+}
+
+void CPU::cleanup() {
+	bool correct = true;
+
+	for (int i = 0; i < this->comp_record_.size(); i++) { correct |= this->comp_record_.at(i); }
+
+	if (correct) {
+		CLASS_INFO << "All response is received. Simulation is correct";
+	} else {
+		CLASS_ERROR << "There is some response missed. Simulation is wrong";
+	}
+}
