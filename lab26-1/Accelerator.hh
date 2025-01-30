@@ -37,12 +37,11 @@ public:
 	void     completeCommand(uint32_t _cmd_id);
 	uint32_t getMatrixMulLatency(uint32_t _m, uint32_t _k, uint32_t _n) {
 		uint64_t temp = static_cast<uint64_t>(2) * _m * _k * _n;
-		temp /= throughput_;
+		temp /= top->getParameter<int>("System Config", "accelerator_throughput");
 		return static_cast<uint32_t>(temp);
 	}
 
 private:
-	int                 throughput_ = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
 	std::queue<Command> command_queue_;
 	Status              status_ = Status::IDLE;
 };

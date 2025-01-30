@@ -19,10 +19,11 @@
 #include "Accelerator.hh"
 
 void CPU::init() {
-	static unsigned int r_seed    = 1028;
-	Tick                rand_tick = 0;
-	this->comp_record_            = std::vector<bool>(this->cmd_num_, false);
-	for (int i = 0; i < this->cmd_num_; i++) {
+	static unsigned int r_seed  = 1028;
+	Tick                tick    = top->getParameter<acalsim::Tick>("System Config", "cpu_cmd_gen_freq");
+	int                 cmd_num = top->getParameter<int>("System Config", "cpu_cmd_num");
+	this->comp_record_          = std::vector<bool>(cmd_num, false);
+	for (int i = 0; i < cmd_num; i++) {
 		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
@@ -42,9 +43,9 @@ void CPU::init() {
 		               .matrix_c_size_ = {m, n}};
 
 		cmd_queue_.push(cmd);
-		rand_tick += 4;
+		tick += 4;
 		SendCommandEvent* send_cmd_event = new SendCommandEvent(this);
-		this->schedule(send_cmd_event, top->getGlobalTick() + rand_tick);
+		this->schedule(send_cmd_event, top->getGlobalTick() + tick);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
 }
