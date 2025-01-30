@@ -12,6 +12,7 @@ add_library(
     CompletionPacket.cc
     ComputationEvent.cc
     SendCommandEvent.cc
+    ReceiveCompletionEvent.cc
 )
 target_include_directories(
     lab26_2_components

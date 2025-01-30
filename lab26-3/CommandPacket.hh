@@ -23,16 +23,16 @@ using namespace acalsim;
 
 class CommandPacket : public SimPacket {
 public:
-	CommandPacket(uint32_t _cmd_id) : SimPacket(), cmd_id(_cmd_id) {}
+	CommandPacket(uint32_t _cmd_id) : SimPacket(), cmd_id_(_cmd_id) {}
 	~CommandPacket() {}
 
 	void     visit(Tick _when, SimModule& _module) override;
 	void     visit(Tick _when, SimBase& _simulator) override;
-	uint32_t getCommandID() { return this->cmd_id; }
+	uint32_t getCmdID() { return this->cmd_id_; }
 
 private:
 	// For logging and validation purposes
-	uint32_t cmd_id;
+	uint32_t cmd_id_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_

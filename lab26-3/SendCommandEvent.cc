@@ -15,4 +15,4 @@
  */
 #include "SendCommandEvent.hh"
 
-void SendCommandEvent::process() { dynamic_cast<CPU*>(this->sim)->issueCommand(this->cmd); }
+void SendCommandEvent::process() { dynamic_cast<CPU*>(this->sim_)->issueCommand(this->cmd_); }

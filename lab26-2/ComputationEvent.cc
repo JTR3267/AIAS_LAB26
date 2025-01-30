@@ -17,16 +17,16 @@
 #include "ComputationEvent.hh"
 
 void ComputationEvent::process() {
-	LABELED_INFO("Cmd-" + std::to_string(this->cmd_id)) << "[Accelerator] Computation is completed.";
+	LABELED_INFO("Cmd-" + std::to_string(this->cmd_id_)) << "[Accelerator] Computation is completed.";
 
 	auto rc = top->getRecycleContainer();
 
-	CompletionPacket* completionPkt = rc->acquire<CompletionPacket>(&CompletionPacket::renew, this->cmd_id);
-	Accelerator*      accelerator   = dynamic_cast<Accelerator*>(this->sim);
+	CompletionPacket* comp_pkt    = rc->acquire<CompletionPacket>(&CompletionPacket::renew, this->cmd_id_);
+	Accelerator*      accelerator = dynamic_cast<Accelerator*>(this->sim_);
 
 	if (accelerator->getMasterPort("accelerator-m")->isPushReady()) {
-		accelerator->getMasterPort("accelerator-m")->push(completionPkt);
-		LABELED_INFO("Cmd-" + std::to_string(this->cmd_id))
+		accelerator->getMasterPort("accelerator-m")->push(comp_pkt);
+		LABELED_INFO("Cmd-" + std::to_string(this->cmd_id_))
 		    << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 		accelerator->resetStatus();
 	} else {

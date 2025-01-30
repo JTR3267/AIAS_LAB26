@@ -29,17 +29,17 @@
 using namespace acalsim;
 
 #include "CPU.hh"
-#include "common.hh"
+#include "Common.hh"
 
 class SendCommandEvent : public SimEvent {
 public:
-	SendCommandEvent(SimBase* _sim, Command _cmd) : SimEvent(), sim(_sim), cmd(_cmd) {}
+	SendCommandEvent(SimBase* _sim, Command _cmd) : SimEvent(), sim_(_sim), cmd_(_cmd) {}
 
 	void process() override;
 
 private:
-	SimBase* sim;
-	Command  cmd;
+	SimBase* sim_;
+	Command  cmd_;
 };
 
 #endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_

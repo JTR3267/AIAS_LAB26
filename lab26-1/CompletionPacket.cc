@@ -23,7 +23,7 @@ void CompletionPacket::visit(Tick _when, SimModule& _module) {
 }
 
 void CompletionPacket::visit(Tick _when, SimBase& _simulator) {
-	LABELED_INFO("Cmd-" + std::to_string(this->getCommandID()))
+	LABELED_INFO("Cmd-" + std::to_string(this->getCmdID()))
 	    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
 
 	// Generator handler()";

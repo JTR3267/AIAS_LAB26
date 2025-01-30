@@ -17,43 +17,44 @@
 #include "CPU.hh"
 
 #include "CommandPacket.hh"
+#include "Common.hh"
 #include "SendCommandEvent.hh"
 #include "TestSystemTop.hh"
-#include "common.hh"
 
 void CPU::init() {
 	static unsigned int r_seed    = 1028;
-	Tick                rand_tick = 0;
-	this->comp_record             = std::vector<bool>(this->cmd_num, false);
-	for (int i = 0; i < this->cmd_num; i++) {
-		uint32_t addrA = (rand_r(&r_seed) >> 2) << 2;
-		uint32_t addrB = (rand_r(&r_seed) >> 2) << 2;
-		uint32_t addrC = (rand_r(&r_seed) >> 2) << 2;
+	Tick                tick = 0;
+	int cmd_num = top->getParameter<int>("System Config", "cpu_cmd_num");
+	this->comp_record_            = std::vector<bool>(cmd_num, false);
+	for (int i = 0; i < cmd_num; i++) {
+		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
 
-		uint32_t M = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t K = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t N = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t m = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t k = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t n = (rand_r(&r_seed) % 8) * 2 + 2;
 
 		CLASS_INFO << "Init command | id = " << i;
 
-		Command cmd = {.matrixA_addr = addrA,
-		               .matrixA_size = {M, K},
-		               .matrixB_addr = addrB,
-		               .matrixB_size = {K, N},
-		               .matrixC_addr = addrC,
-		               .matrixC_size = {M, N}};
-		cmd_queue.push(i);
-		rand_tick += 4;
-		SendCommandEvent* sendCmdEvent = new SendCommandEvent(this, cmd);
-		this->schedule(sendCmdEvent, top->getGlobalTick() + rand_tick);
+		Command cmd = {.matrix_a_addr_ = addr_a,
+		               .matrix_a_size_ = {m, k},
+		               .matrix_b_addr_ = addr_b,
+		               .matrix_b_size_ = {k, n},
+		               .matrix_c_addr_ = addr_c,
+		               .matrix_c_size_ = {m, n}};
+		cmd_queue_.push(i);
+		tick += top->getParameter<acalsim::Tick>("System Config", "cpu_cmd_gen_freq");
+		SendCommandEvent* send_cmd_event = new SendCommandEvent(this, cmd);
+		this->schedule(send_cmd_event, top->getGlobalTick() + tick);
 	}
-	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
+	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
 }
 
 void CPU::cleanup() {
 	bool correct = true;
 
-	for (int i = 0; i < this->comp_record.size(); i++) { correct |= this->comp_record.at(i); }
+	for (int i = 0; i < this->comp_record_.size(); i++) { correct |= this->comp_record_.at(i); }
 
 	if (correct) {
 		CLASS_INFO << "All response is received. Simulation is correct";
@@ -62,15 +63,18 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::handler(CompletionPacket* _compPkt) { this->receiveCompletion(_compPkt->getCommandID()); }
+void CPU::handler(CompletionPacket* _comp_pkt) {
+	this->receiveCompletion(_comp_pkt->getCmdID());
+	top->getRecycleContainer()->recycle(_comp_pkt);
+}
 
 void CPU::issueCommand(const Command& _cmd) {
-	uint32_t cmd_id = cmd_queue.front();
+	uint32_t cmd_id = cmd_queue_.front();
 	LABELED_INFO("Cmd-" + std::to_string(cmd_id))
 	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 
-	auto commandQueuePtr = std::dynamic_pointer_cast<TestSystemTop>(top)->getCommandQueuePtr();
-	commandQueuePtr->run(0, &CommandQueue::push, _cmd);
+	auto cmd_queue_ptr = std::dynamic_pointer_cast<TestSystemTop>(top)->getCommandQueuePtr();
+	cmd_queue_ptr->run(0, &CommandQueue::push, _cmd);
 	// Create a packet;
 	auto pkt = new CommandPacket(cmd_id);
 	// Setting local delay & remote delay
@@ -79,10 +83,10 @@ void CPU::issueCommand(const Command& _cmd) {
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, pkt);
 
-	this->cmd_queue.pop();
+	this->cmd_queue_.pop();
 }
 
 void CPU::receiveCompletion(int _cmd_id) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[CPU] Receives the completion response from Accelerator.";
-	this->comp_record[_cmd_id] = true;
+	this->comp_record_[_cmd_id] = true;
 }

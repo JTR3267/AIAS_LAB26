@@ -22,15 +22,17 @@ using namespace acalsim;
 
 class CompletionPacket : public SimPacket {
 public:
-	CompletionPacket(int _cmd_id) : SimPacket(), cmd_id_(_cmd_id) {}
+	CompletionPacket() {}
+	CompletionPacket(uint32_t _cmd_id) : SimPacket(), cmd_id_(_cmd_id) {}
 
 	void visit(Tick _when, SimModule& _module) override;
 	void visit(Tick _when, SimBase& _simulator) override;
 
-	int getCommandID() { return this->cmd_id_; }
+	int  getCmdID() { return this->cmd_id_; }
+	void renew(uint32_t _cmd_id) { this->cmd_id_ = _cmd_id; }
 
 private:
-	int cmd_id_;
+	uint32_t cmd_id_;
 };
 
 #endif  // SRC_BASE_INCLUDE_DATAREQ_HH_
