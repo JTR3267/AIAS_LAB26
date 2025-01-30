@@ -43,7 +43,7 @@ public:
 
 private:
 	int                  throughput_ = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
-	std::queue<Command*> command_queue_;
+	std::queue<Command> command_queue_;
 	Status               status_ = Status::IDLE;
 };
 

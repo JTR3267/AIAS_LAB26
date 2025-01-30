@@ -24,13 +24,16 @@ using namespace acalsim;
 
 class CommandPacket : public SimPacket {
 public:
+	CommandPacket() {}
 	CommandPacket(Command _command) : SimPacket(), command_(_command) {}
 	~CommandPacket() {}
 
 	void     visit(Tick _when, SimModule& _module) override;
 	void     visit(Tick _when, SimBase& _simulator) override;
 	Command& getCmd() { return this->command_; }
-	int      getCommandID() { return this->getCmd().id_; }
+	int      getCmdID() { return this->getCmd().id_; }
+
+	void renew(Command _command) { this->command_ = _command; }
 
 private:
 	Command command_;

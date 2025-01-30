@@ -20,7 +20,10 @@
 #include "CompletionPacket.hh"
 #include "ComputationCompletionEvent.hh"
 
-void Accelerator::handler(CommandPacket* _cmd_packet) { this->tryProcessingCommand(&(_cmd_packet->getCmd())); }
+void Accelerator::handler(CommandPacket* _cmd_packet) { 
+	this->tryProcessingCommand(&(_cmd_packet->getCmd())); 
+	
+	}
 
 void Accelerator::tryProcessingCommand(Command* _cmd) {
 	if (this->status_ == Status::IDLE) {
@@ -30,7 +33,7 @@ void Accelerator::tryProcessingCommand(Command* _cmd) {
 	} else if (this->status_ == Status::BUSY) {
 		LABELED_INFO("Cmd-" + std::to_string(_cmd->id_))
 		    << "[" << this->getName() << "] tries to process the command. Failed => Pushes to command Queue.";
-		this->command_queue_.push(_cmd);
+		this->command_queue_.push(*_cmd);
 	} else {
 		CLASS_ERROR << "Accelerator status is not define!";
 	}
@@ -50,12 +53,14 @@ void Accelerator::processCommand(Command* _cmd) {
 	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + process_latency);
 
 	// Create a packet;
-	auto pkt = new CompletionPacket(_cmd->id_);
+	auto rc = top->getRecycleContainer();
+	CompletionPacket* comp_pkt = rc->acquire<CompletionPacket>(&CompletionPacket::renew, _cmd->id_);
+	
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
 	Tick remote_delay = process_latency + dynamic_cast<CPU*>(this->getUpStream("USCPU"))->update_latency_;
 	// Push the CommandPacket packet to the SimChannel sender port
-	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
+	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)comp_pkt);
 }
 
 void Accelerator::completeCommand(uint32_t _cmd_id) {
@@ -65,8 +70,8 @@ void Accelerator::completeCommand(uint32_t _cmd_id) {
 	if (this->command_queue_.empty()) {
 		this->status_ == Status::IDLE;
 	} else {
-		Command* cmd = this->command_queue_.front();
+		Command cmd = this->command_queue_.front();
 		this->command_queue_.pop();
-		this->processCommand(cmd);
+		this->processCommand(&cmd);
 	}
 }
