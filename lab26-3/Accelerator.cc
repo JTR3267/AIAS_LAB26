@@ -21,7 +21,10 @@
 #include "ComputationCompletionEvent.hh"
 #include "TestSystemTop.hh"
 
-void Accelerator::handler(CommandPacket* _cmd_pkt) { this->tryProcessingCommand(_cmd_pkt->getCommandID()); }
+void Accelerator::handler(CommandPacket* _cmd_pkt) {
+	 this->tryProcessingCommand(_cmd_pkt->getCmdID());
+	 top->getRecycleContainer()->recycle(_cmd_pkt);
+ }
 
 void Accelerator::tryProcessingCommand(uint32_t _cmd_id) {
 	if (this->status_ == Status::IDLE) {

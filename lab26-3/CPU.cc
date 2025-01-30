@@ -62,7 +62,8 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::handler(CompletionPacket* _comp_pkt) { this->receiveCompletion(_comp_pkt->getCommandID()); }
+void CPU::handler(CompletionPacket* _comp_pkt) { this->receiveCompletion(_comp_pkt->getCmdID()); 
+top->getRecycleContainer()->recycle(_comp_pkt);}
 
 void CPU::issueCommand(const Command& _cmd) {
 	uint32_t cmd_id = cmd_queue_.front();

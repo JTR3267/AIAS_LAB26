@@ -28,7 +28,7 @@ public:
 
 	void     visit(Tick _when, SimModule& _module) override;
 	void     visit(Tick _when, SimBase& _simulator) override;
-	uint32_t getCommandID() { return this->cmd_id_; }
+	uint32_t getCmdID() { return this->cmd_id_; }
 
 private:
 	// For logging and validation purposes

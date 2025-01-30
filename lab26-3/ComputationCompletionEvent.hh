@@ -36,7 +36,7 @@ public:
 		this->accl_  = _accl;
 		this->cmd_id_ = _cmd_id;
 	};
-	uint32_t getCommandID() { return this->cmd_id_; };
+	uint32_t getCmdID() { return this->cmd_id_; };
 
 private:
 	Accelerator* accl_;

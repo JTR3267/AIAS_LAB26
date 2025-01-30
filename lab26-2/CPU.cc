@@ -69,7 +69,7 @@ void CPU::cleanup() {
 }
 
 void CPU::handler(CompletionPacket* _comp_pkt) {
-	int id = _comp_pkt->getCommandID();
+	int id = _comp_pkt->getCmdID();
 
 	LABELED_INFO("Cmd-" + std::to_string(id)) << "[CPU] Receives the completion response from Accelerator.";
 
