@@ -20,7 +20,7 @@
 
 void CPU::init() {
 	static unsigned int r_seed  = 1028;
-	Tick                tick    = top->getParameter<acalsim::Tick>("System Config", "cpu_cmd_gen_freq");
+	Tick                tick    = 0;
 	int                 cmd_num = top->getParameter<int>("System Config", "cpu_cmd_num");
 	this->comp_record_          = std::vector<bool>(cmd_num, false);
 	for (int i = 0; i < cmd_num; i++) {
