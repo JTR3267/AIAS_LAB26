@@ -27,24 +27,24 @@ void CPU::init() {
 		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
 
-		uint32_t M = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t K = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t N = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t m = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t k = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t n = (rand_r(&r_seed) % 8) * 2 + 2;
 
 		CLASS_INFO << "Init command | id = " << i;
 
 		Command cmd = {.id_            = i,
 		               .matrix_a_addr_ = addr_a,
-		               .matrix_a_size_ = {M, K},
+		               .matrix_a_size_ = {m, k},
 		               .matrix_b_addr_ = addr_b,
-		               .matrix_b_size_ = {K, N},
+		               .matrix_b_size_ = {k, n},
 		               .matrix_c_addr_ = addr_c,
-		               .matrix_c_size_ = {M, N}};
+		               .matrix_c_size_ = {m, n}};
 
 		cmd_queue_.push(cmd);
 		rand_tick += 4;
-		SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
-		this->schedule(sendCmdEvent, top->getGlobalTick() + rand_tick);
+		SendCommandEvent* send_cmd_event = new SendCommandEvent(this);
+		this->schedule(send_cmd_event, top->getGlobalTick() + rand_tick);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
 }
@@ -61,7 +61,7 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::handler(CompletionPacket* _compPkt) { receiveCompletion(_compPkt->getCommandID()); }
+void CPU::handler(CompletionPacket* _comp_pkt) { receiveCompletion(_comp_pkt->getCommandID()); }
 
 void CPU::issueCommand() {
 	Command cmd = cmd_queue_.front();

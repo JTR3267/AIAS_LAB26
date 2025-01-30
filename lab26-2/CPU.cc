@@ -15,42 +15,43 @@
  */
 
 #include "CPU.hh"
+#include "Command.hh"
 
 #include <cstdlib>
 
 void CPU::init() {
 	static unsigned int r_seed = 1028;
 
-	for (int i = 0; i < this->cmd_num; i++) {
-		uint32_t addrA = (rand_r(&r_seed) >> 2) << 2;
-		uint32_t addrB = (rand_r(&r_seed) >> 2) << 2;
-		uint32_t addrC = (rand_r(&r_seed) >> 2) << 2;
+	for (int i = 0; i < this->cmd_num_; i++) {
+		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
+		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
 
-		uint32_t M = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t K = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t N = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t m = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t k = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t n = (rand_r(&r_seed) % 8) * 2 + 2;
 
 		CLASS_INFO << "Init command | id = " << i;
 
-		Command cmd = {.id           = i,
-		               .matrixA_addr = addrA,
-		               .matrixA_size = {M, K},
-		               .matrixB_addr = addrB,
-		               .matrixB_size = {K, N},
-		               .matrixC_addr = addrC,
-		               .matrixC_size = {M, N}};
+		Command cmd = {.id_            = i,
+		               .matrix_a_addr_ = addr_a,
+		               .matrix_a_size_ = {m, k},
+		               .matrix_b_addr_ = addr_b,
+		               .matrix_b_size_ = {k, n},
+		               .matrix_c_addr_ = addr_c,
+		               .matrix_c_size_ = {m, n}};
 
-		cmd_queue.push(cmd);
+		this->cmd_queue_.push(cmd);
 	}
-	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue.size());
+	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
 	auto              rc           = top->getRecycleContainer();
-	SendCommandEvent* sendCmdEvent = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
-	this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
+	SendCommandEvent* send_cmd_event = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
+	this->scheduleEvent(send_cmd_event, top->getGlobalTick() + 4);
 }
 
 void CPU::step() {
-	if (this->s_port->isPopValid()) {
-		auto packet = this->s_port->pop();
+	if (this->s_port_->isPopValid()) {
+		auto packet = this->s_port_->pop();
 		this->accept(acalsim::top->getGlobalTick(), *packet);
 	}
 }
@@ -58,7 +59,7 @@ void CPU::step() {
 void CPU::cleanup() {
 	bool correct = true;
 
-	for (int i = 0; i < this->cmd_num; i++) { correct |= this->completion_table[i]; }
+	for (int i = 0; i < this->cmd_num_; i++) { correct |= this->completion_table_[i]; }
 
 	if (correct) {
 		CLASS_INFO << "All response is received. Simulation is correct";
@@ -67,15 +68,15 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::handler(CompletionPacket* compPkt) {
-	int id = compPkt->getCommandID();
+void CPU::handler(CompletionPacket* _comp_pkt) {
+	int id = _comp_pkt->getCommandID();
 
 	LABELED_INFO("Cmd-" + std::to_string(id)) << "[CPU] Receives the completion response from Accelerator.";
 
-	auto it = this->completion_table.find(id);
-	if (it != this->completion_table.end()) {
-		bool isAlreadyResp = it->second;
-		if (isAlreadyResp) {
+	auto it = this->completion_table_.find(id);
+	if (it != this->completion_table_.end()) {
+		bool is_already_resp = it->second;
+		if (is_already_resp) {
 			CLASS_ERROR << "There is duplicate response! | command id = " << std::to_string(id);
 		} else {
 			it->second = true;
@@ -83,15 +84,15 @@ void CPU::handler(CompletionPacket* compPkt) {
 	} else {
 		CLASS_ERROR << "There is no corresponding request! | command id = " << std::to_string(id);
 	}
-	top->getRecycleContainer()->recycle(compPkt);
+	top->getRecycleContainer()->recycle(_comp_pkt);
 }
 
-void CPU::masterPortRetry(const std::string& portName) {
-	if (!this->cmd_queue.empty()) {
-		if (!this->cmd_queue.empty()) {
+void CPU::masterPortRetry(const std::string& port_name) {
+	if (!this->cmd_queue_.empty()) {
+		if (!this->cmd_queue_.empty()) {
 			auto              rc           = top->getRecycleContainer();
-			SendCommandEvent* sendCmdEvent = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
-			this->scheduleEvent(sendCmdEvent, top->getGlobalTick() + 4);
+			SendCommandEvent* send_cmd_event = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
+			this->scheduleEvent(send_cmd_event, top->getGlobalTick() + 4);
 		}
 	}
 }
@@ -99,20 +100,20 @@ void CPU::masterPortRetry(const std::string& portName) {
 void CPU::issueCommand() {
 	auto rc = top->getRecycleContainer();
 
-	Command        cmd    = this->cmd_queue.front();
-	CommandPacket* cmdPkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd);
+	Command        cmd    = this->cmd_queue_.front();
+	CommandPacket* cmd_pkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd);
 
-	LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+	LABELED_INFO("Cmd-" + std::to_string(cmd_pkt->getCmd().id_))
 	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 
-	if (this->m_port->isPushReady()) {
-		this->m_port->push(cmdPkt);
-		LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+	if (this->m_port_->isPushReady()) {
+		this->m_port_->push(cmd_pkt);
+		LABELED_INFO("Cmd-" + std::to_string(cmd_pkt->getCmd().id_))
 		    << "[CPU] Successfully push the CommandPacket into MasterPort";
-		this->completion_table.insert(std::pair<int, bool>(cmdPkt->getCmd().id, false));
-		this->cmd_queue.pop();
+		this->completion_table_.insert(std::pair<int, bool>(cmd_pkt->getCmd().id_, false));
+		this->cmd_queue_.pop();
 	} else {
-		LABELED_INFO("Cmd-" + std::to_string(cmdPkt->getCmd().id))
+		LABELED_INFO("Cmd-" + std::to_string(cmd_pkt->getCmd().id_))
 		    << "[CPU] Failed to push the CommandPacket into MasterPort";
 	}
 }

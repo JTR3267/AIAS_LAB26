@@ -18,13 +18,13 @@
 
 #include "Accelerator.hh"
 
-void CommandPacket::visit(Tick when, SimModule& module) {
+void CommandPacket::visit(Tick _when, SimModule& _module) {
 	CLASS_ERROR << "void CommandPacket::visit(SimModule& module)is not implemented yet!";
 }
 
-void CommandPacket::visit(Tick when, SimBase& simulator) {
-	if (auto accelerator = dynamic_cast<Accelerator*>(&simulator)) {
-		LABELED_INFO("Cmd-" + std::to_string(this->getCmd().id))
+void CommandPacket::visit(Tick _when, SimBase& _simulator) {
+	if (auto accelerator = dynamic_cast<Accelerator*>(&_simulator)) {
+		LABELED_INFO("Cmd-" + std::to_string(this->getCmd().id_))
 		    << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";
 		accelerator->handler(this);
 	}

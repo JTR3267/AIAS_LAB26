@@ -33,14 +33,14 @@ public:
 
 	void process() override;
 	void renew(Accelerator* _accl, uint32_t _cmd_id) {
-		accl_  = _accl;
-		cmd_id = _cmd_id;
+		this->accl_  = _accl;
+		this->cmd_id_ = _cmd_id;
 	};
-	uint32_t getCommandID() { return this->cmd_id; };
+	uint32_t getCommandID() { return this->cmd_id_; };
 
 private:
 	Accelerator* accl_;
-	uint32_t     cmd_id;
+	uint32_t     cmd_id_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_

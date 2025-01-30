@@ -31,7 +31,7 @@ public:
 	Accelerator(std::string _name = "Accelerator") : CPPSimBase(_name) { CLASS_INFO << "Constructing Accelerator..."; }
 	~Accelerator() {}
 
-	void     handler(CommandPacket* _cmdPkt);
+	void     handler(CommandPacket* _cmd_packet);
 	void     tryProcessingCommand(Command* _cmd);
 	void     processCommand(Command* _cmd);
 	void     completeCommand(uint32_t _cmd_id);

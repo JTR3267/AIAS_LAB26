@@ -33,10 +33,10 @@ public:
 
 	void          init();
 	void          cleanup();
-	void          handler(CompletionPacket* _compPkt);
+	void          handler(CompletionPacket* _comp_pkt);
 	void          issueCommand();
 	void          receiveCompletion(int _cmd_id);
-	acalsim::Tick updateLatency_ = 2;  // The CPU requires two cycles to update its internal state after receiving a
+	acalsim::Tick update_latency_ = 2;  // The CPU requires two cycles to update its internal state after receiving a
 	                                   // response (or notification) from the MatMul accelerator.
 
 private:

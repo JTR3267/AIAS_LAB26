@@ -33,14 +33,14 @@ using namespace acalsim;
 class SendCommandEvent : public SimEvent {
 public:
 	SendCommandEvent() {}
-	SendCommandEvent(SimBase* _sim) : SimEvent(), sim(_sim) { this->clearFlags(Managed); }
+	SendCommandEvent(SimBase* _sim) : SimEvent(), sim_(_sim) { this->clearFlags(Managed); }
 
 	void process() override;
 
-	void renew(SimBase* _sim) { this->sim = _sim; }
+	void renew(SimBase* _sim) { this->sim_ = _sim; }
 
 private:
-	SimBase* sim;
+	SimBase* sim_;
 };
 
 #endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_

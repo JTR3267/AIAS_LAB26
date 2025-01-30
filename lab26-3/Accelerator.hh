@@ -31,16 +31,16 @@ public:
 	Accelerator(std::string _name = "Accelerator") : CPPSimBase(_name) { CLASS_INFO << "Constructing Accelerator..."; }
 	~Accelerator() {}
 
-	void     handler(CommandPacket* _cmdPkt);
+	void     handler(CommandPacket* _cmd_pkt);
 	void     tryProcessingCommand(uint32_t _cmd_id);
 	void     processCommand(uint32_t _cmd_id);
 	void     completeCommand(uint32_t _cmd_id);
-	uint32_t getMatrixMulLatency(uint32_t _M, uint32_t _K, uint32_t _N);
+	uint32_t getMatrixMulLatency(uint32_t _m, uint32_t _k, uint32_t _n);
 
 private:
-	int                  throughput = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
-	std::queue<uint32_t> notification_queue;
-	Status               status = Status::IDLE;
+	int                  throughput_ = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
+	std::queue<uint32_t> notification_queue_;
+	Status               status_ = Status::IDLE;
 };
 
 #endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_

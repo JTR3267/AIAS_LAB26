@@ -20,7 +20,7 @@
 #include "CompletionPacket.hh"
 #include "ComputationCompletionEvent.hh"
 
-void Accelerator::handler(CommandPacket* _cmdPkt) { this->tryProcessingCommand(&(_cmdPkt->getCmd())); }
+void Accelerator::handler(CommandPacket* _cmd_packet) { this->tryProcessingCommand(&(_cmd_packet->getCmd())); }
 
 void Accelerator::tryProcessingCommand(Command* _cmd) {
 	if (this->status_ == Status::IDLE) {
@@ -39,21 +39,21 @@ void Accelerator::processCommand(Command* _cmd) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd->id_)) << "[Accelerator] process the command";
 	this->status_ = Status::BUSY;
 
-	uint32_t processLatency = this->getMatrixMulLatency(_cmd->matrix_a_size_.height_, _cmd->matrix_b_size_.height_,
+	uint32_t process_latency = this->getMatrixMulLatency(_cmd->matrix_a_size_.height_, _cmd->matrix_b_size_.height_,
 	                                                    _cmd->matrix_b_size_.width_);
 
 	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationCompletionEvent>();
 	event->renew(this, _cmd);
 	LABELED_INFO("Cmd-" + std::to_string(_cmd->id_))
 	    << "[" << this->getName() << "] Schedules ComputationCompletionEvent at Tick "
-	    << acalsim::top->getGlobalTick() + processLatency << ".";
-	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + processLatency);
+	    << acalsim::top->getGlobalTick() + process_latency << ".";
+	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + process_latency);
 
 	// Create a packet;
 	auto pkt = new CompletionPacket(_cmd->id_);
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
-	Tick remote_delay = processLatency + dynamic_cast<CPU*>(this->getUpStream("USCPU"))->updateLatency_;
+	Tick remote_delay = process_latency + dynamic_cast<CPU*>(this->getUpStream("USCPU"))->update_latency_;
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
 }

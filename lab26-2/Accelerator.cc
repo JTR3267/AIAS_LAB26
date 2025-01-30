@@ -17,26 +17,26 @@
 #include "Accelerator.hh"
 
 void Accelerator::step() {
-	if (this->s_port->isPopValid() && this->status == Status::IDLE) {
-		auto packet = this->s_port->pop();
+	if (this->s_port_->isPopValid() && this->status_ == Status::IDLE) {
+		auto packet = this->s_port_->pop();
 		this->accept(acalsim::top->getGlobalTick(), *packet);
-		this->status = Status::BUSY;
+		this->status_ = Status::BUSY;
 	}
 }
 
-void Accelerator::handler(CommandPacket* cmdPkt) {
-	Command& cmd = cmdPkt->getCmd();
-	LABELED_INFO("Cmd-" + std::to_string(cmd.id)) << "[Accelerator] receives CommandPacket from CPU.";
-	LABELED_INFO("Cmd-" + std::to_string(cmd.id)) << "[Accelerator] process the command.";
+void Accelerator::handler(CommandPacket* _cmd_pkt) {
+	Command& cmd = _cmd_pkt->getCmd();
+	LABELED_INFO("Cmd-" + std::to_string(cmd.id_)) << "[Accelerator] receives CommandPacket from CPU.";
+	LABELED_INFO("Cmd-" + std::to_string(cmd.id_)) << "[Accelerator] process the command.";
 	uint32_t latency =
-	    this->getMatrixMulLatency(cmd.matrixA_size.hight, cmd.matrixB_size.hight, cmd.matrixB_size.width);
+	    this->getMatrixMulLatency(cmd.matrix_a_size_.height_, cmd.matrix_b_size_.height_, cmd.matrix_b_size_.width_);
 
 	auto              rc         = top->getRecycleContainer();
-	ComputationEvent* compuEvent = rc->acquire<ComputationEvent>(&ComputationEvent::renew, this, cmd.id);
+	ComputationEvent* compu_event = rc->acquire<ComputationEvent>(&ComputationEvent::renew, this, cmd.id_);
 
-	this->schedule(compuEvent, top->getGlobalTick() + latency);
-	LABELED_INFO("Cmd-" + std::to_string(cmd.id))
+	this->schedule(compu_event, top->getGlobalTick() + latency);
+	LABELED_INFO("Cmd-" + std::to_string(cmd.id_))
 	    << "[Accelerator] schedules the ComputationEvent at Tick = " << std::to_string(top->getGlobalTick() + latency)
 	    << ".";
-	rc->recycle(cmdPkt);
+	rc->recycle(_cmd_pkt);
 }
