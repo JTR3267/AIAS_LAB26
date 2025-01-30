@@ -62,25 +62,23 @@ void CPU::cleanup() {
 }
 
 void CPU::handler(CompletionPacket* _comp_pkt) {
-	 receiveCompletion(_comp_pkt->getCmdID()); 
-	 top->getRecycleContainer()->recycle(_comp_pkt);
-	 }
+	receiveCompletion(_comp_pkt->getCmdID());
+	top->getRecycleContainer()->recycle(_comp_pkt);
+}
 
 void CPU::issueCommand() {
-	
 	Command cmd = cmd_queue_.front();
 	LABELED_INFO("Cmd-" + std::to_string(cmd.id_))
-		<< "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
+	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 	// Create a packet;
-	auto rc = top->getRecycleContainer();
+	auto           rc      = top->getRecycleContainer();
 	CommandPacket* cmd_pkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd);
-	
+
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
 	Tick remote_delay = 0;
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, (SimPacket*)cmd_pkt);
-
 
 	this->cmd_queue_.pop();
 }

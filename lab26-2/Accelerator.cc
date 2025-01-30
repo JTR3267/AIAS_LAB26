@@ -31,7 +31,7 @@ void Accelerator::handler(CommandPacket* _cmd_pkt) {
 	uint32_t latency =
 	    this->getMatrixMulLatency(cmd.matrix_a_size_.height_, cmd.matrix_b_size_.height_, cmd.matrix_b_size_.width_);
 
-	auto              rc         = top->getRecycleContainer();
+	auto              rc          = top->getRecycleContainer();
 	ComputationEvent* compu_event = rc->acquire<ComputationEvent>(&ComputationEvent::renew, this, cmd.id_);
 
 	this->schedule(compu_event, top->getGlobalTick() + latency);

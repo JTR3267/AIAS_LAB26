@@ -22,9 +22,9 @@
 #include "TestSystemTop.hh"
 
 void Accelerator::handler(CommandPacket* _cmd_pkt) {
-	 this->tryProcessingCommand(_cmd_pkt->getCmdID());
-	 top->getRecycleContainer()->recycle(_cmd_pkt);
- }
+	this->tryProcessingCommand(_cmd_pkt->getCmdID());
+	top->getRecycleContainer()->recycle(_cmd_pkt);
+}
 
 void Accelerator::tryProcessingCommand(uint32_t _cmd_id) {
 	if (this->status_ == Status::IDLE) {
@@ -42,12 +42,12 @@ void Accelerator::tryProcessingCommand(uint32_t _cmd_id) {
 
 void Accelerator::processCommand(uint32_t _cmd_id) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[Accelerator] process the command";
-	this->status_         = Status::BUSY;
+	this->status_          = Status::BUSY;
 	auto command_queue_ptr = std::dynamic_pointer_cast<TestSystemTop>(top)->getCommandQueuePtr();
-	auto [command, _]    = command_queue_ptr->atomic_run(0, &CommandQueue::front, &CommandQueue::pop);
+	auto [command, _]      = command_queue_ptr->atomic_run(0, &CommandQueue::front, &CommandQueue::pop);
 
-	uint32_t process_latency =
-	    this->getMatrixMulLatency(command.matrix_a_size_.height_, command.matrix_b_size_.height_, command.matrix_b_size_.width_);
+	uint32_t process_latency = this->getMatrixMulLatency(command.matrix_a_size_.height_, command.matrix_b_size_.height_,
+	                                                     command.matrix_b_size_.width_);
 
 	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationCompletionEvent>();
 	event->renew(this, _cmd_id);

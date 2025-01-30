@@ -36,7 +36,7 @@ public:
 	void          issueCommand(const Command& _cmd);
 	void          receiveCompletion(int _cmd_id);
 	acalsim::Tick update_latency = 2;  // The CPU requires two cycles to update its internal state after receiving a
-	                                  // response (or notification) from the MatMul accelerator.
+	                                   // response (or notification) from the MatMul accelerator.
 
 private:
 	std::queue<uint32_t> cmd_queue_;

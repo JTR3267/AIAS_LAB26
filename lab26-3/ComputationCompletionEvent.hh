@@ -33,7 +33,7 @@ public:
 
 	void process() override;
 	void renew(Accelerator* _accl, uint32_t _cmd_id) {
-		this->accl_  = _accl;
+		this->accl_   = _accl;
 		this->cmd_id_ = _cmd_id;
 	};
 	uint32_t getCmdID() { return this->cmd_id_; };

@@ -15,9 +15,10 @@
  */
 
 #include "CPU.hh"
-#include "Command.hh"
 
 #include <cstdlib>
+
+#include "Command.hh"
 
 void CPU::init() {
 	static unsigned int r_seed = 1028;
@@ -44,7 +45,7 @@ void CPU::init() {
 		this->cmd_queue_.push(cmd);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
-	auto              rc           = top->getRecycleContainer();
+	auto              rc             = top->getRecycleContainer();
 	SendCommandEvent* send_cmd_event = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
 	this->scheduleEvent(send_cmd_event, top->getGlobalTick() + 4);
 }
@@ -90,7 +91,7 @@ void CPU::handler(CompletionPacket* _comp_pkt) {
 void CPU::masterPortRetry(const std::string& port_name) {
 	if (!this->cmd_queue_.empty()) {
 		if (!this->cmd_queue_.empty()) {
-			auto              rc           = top->getRecycleContainer();
+			auto              rc             = top->getRecycleContainer();
 			SendCommandEvent* send_cmd_event = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
 			this->scheduleEvent(send_cmd_event, top->getGlobalTick() + 4);
 		}
@@ -100,7 +101,7 @@ void CPU::masterPortRetry(const std::string& port_name) {
 void CPU::issueCommand() {
 	auto rc = top->getRecycleContainer();
 
-	Command        cmd    = this->cmd_queue_.front();
+	Command        cmd     = this->cmd_queue_.front();
 	CommandPacket* cmd_pkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd);
 
 	LABELED_INFO("Cmd-" + std::to_string(cmd_pkt->getCmd().id_))

@@ -31,7 +31,9 @@ using namespace acalsim;
 class ComputationEvent : public SimEvent {
 public:
 	ComputationEvent() {}
-	ComputationEvent(SimBase* _sim, int _cmd_id) : SimEvent(), sim_(_sim), cmd_id_(_cmd_id) { this->clearFlags(Managed); }
+	ComputationEvent(SimBase* _sim, int _cmd_id) : SimEvent(), sim_(_sim), cmd_id_(_cmd_id) {
+		this->clearFlags(Managed);
+	}
 	~ComputationEvent() {}
 
 	void process() override;

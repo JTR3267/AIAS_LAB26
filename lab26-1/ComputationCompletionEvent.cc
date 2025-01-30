@@ -21,4 +21,3 @@ void ComputationCompletionEvent::process() {
 	    << "[ComputationCompletionEvent] process() invokes  Accelerator::completeCommand().";
 	this->accl_->completeCommand(this->getCmdID());
 }
-

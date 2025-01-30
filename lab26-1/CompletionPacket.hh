@@ -28,7 +28,7 @@ public:
 	void visit(Tick _when, SimModule& _module) override;
 	void visit(Tick _when, SimBase& _simulator) override;
 
-	int getCmdID() { return this->cmd_id_; }
+	int  getCmdID() { return this->cmd_id_; }
 	void renew(uint32_t _cmd_id) { this->cmd_id_ = _cmd_id; }
 
 private:

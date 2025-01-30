@@ -24,7 +24,7 @@
 void CPU::init() {
 	static unsigned int r_seed    = 1028;
 	Tick                rand_tick = 0;
-	this->comp_record_             = std::vector<bool>(this->cmd_num_, false);
+	this->comp_record_            = std::vector<bool>(this->cmd_num_, false);
 	for (int i = 0; i < this->cmd_num_; i++) {
 		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
@@ -62,8 +62,10 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::handler(CompletionPacket* _comp_pkt) { this->receiveCompletion(_comp_pkt->getCmdID()); 
-top->getRecycleContainer()->recycle(_comp_pkt);}
+void CPU::handler(CompletionPacket* _comp_pkt) {
+	this->receiveCompletion(_comp_pkt->getCmdID());
+	top->getRecycleContainer()->recycle(_comp_pkt);
+}
 
 void CPU::issueCommand(const Command& _cmd) {
 	uint32_t cmd_id = cmd_queue_.front();
