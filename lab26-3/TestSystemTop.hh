@@ -18,7 +18,7 @@
 using namespace acalsim;
 
 // Step 1 include header files of the simulator classes
-#include "common.hh"
+#include "Common.hh"
 
 // Step 2. Inherit SimTop to create your own top-level simulation class
 class TestSystemTop : public SimTop {

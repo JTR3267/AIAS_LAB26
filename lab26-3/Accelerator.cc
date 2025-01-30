@@ -21,17 +21,20 @@
 #include "ComputationCompletionEvent.hh"
 #include "TestSystemTop.hh"
 
-void Accelerator::handler(CommandPacket* _cmdPkt) { this->tryProcessingCommand(_cmdPkt->getCommandID()); }
+void Accelerator::handler(CommandPacket* _cmd_pkt) {
+	this->tryProcessingCommand(_cmd_pkt->getCmdID());
+	top->getRecycleContainer()->recycle(_cmd_pkt);
+}
 
 void Accelerator::tryProcessingCommand(uint32_t _cmd_id) {
-	if (this->status == Status::IDLE) {
+	if (this->status_ == Status::IDLE) {
 		LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[" << this->getName() << "] tries to process the command.";
 		this->processCommand(_cmd_id);
 
-	} else if (this->status == Status::BUSY) {
+	} else if (this->status_ == Status::BUSY) {
 		LABELED_INFO("Cmd-" + std::to_string(_cmd_id))
 		    << "[" << this->getName() << "] tries to process the command. Failed => Pushes to command Queue.";
-		this->notification_queue.push(_cmd_id);
+		this->notification_queue_.push(_cmd_id);
 	} else {
 		CLASS_ERROR << "Accelerator status is not define!";
 	}
@@ -39,25 +42,25 @@ void Accelerator::tryProcessingCommand(uint32_t _cmd_id) {
 
 void Accelerator::processCommand(uint32_t _cmd_id) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[Accelerator] process the command";
-	this->status         = Status::BUSY;
-	auto commandQueuePtr = std::dynamic_pointer_cast<TestSystemTop>(top)->getCommandQueuePtr();
-	auto [command, _]    = commandQueuePtr->atomic_run(0, &CommandQueue::front, &CommandQueue::pop);
+	this->status_          = Status::BUSY;
+	auto command_queue_ptr = std::dynamic_pointer_cast<TestSystemTop>(top)->getCommandQueuePtr();
+	auto [command, _]      = command_queue_ptr->atomic_run(0, &CommandQueue::front, &CommandQueue::pop);
 
-	uint32_t processLatency =
-	    this->getMatrixMulLatency(command.matrixA_size.height, command.matrixB_size.height, command.matrixB_size.width);
+	uint32_t process_latency = this->getMatrixMulLatency(command.matrix_a_size_.height_, command.matrix_b_size_.height_,
+	                                                     command.matrix_b_size_.width_);
 
 	auto event = acalsim::top->getRecycleContainer()->acquire<ComputationCompletionEvent>();
 	event->renew(this, _cmd_id);
 	LABELED_INFO("Cmd-" + std::to_string(_cmd_id))
 	    << "[" << this->getName() << "] Schedules ComputationCompletionEvent at Tick "
-	    << acalsim::top->getGlobalTick() + processLatency << ".";
-	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + processLatency);
+	    << acalsim::top->getGlobalTick() + process_latency << ".";
+	this->scheduleEvent((acalsim::SimEvent*)event, acalsim::top->getGlobalTick() + process_latency);
 
 	// Create a packet;
 	auto pkt = new CompletionPacket(_cmd_id);
 	// Setting local delay & remote delay
-	Tick local_delay  = 0;
-	Tick remote_delay = processLatency + dynamic_cast<CPU*>(this->getUpStream("USCPU"))->updateLatency;
+	Tick local_delay  = process_latency;
+	Tick remote_delay =  top->getParameter<acalsim::Tick>("System Config", "cpu_update_latency");
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
 }
@@ -66,17 +69,17 @@ void Accelerator::completeCommand(uint32_t _cmd_id) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd_id))
 	    << "[Accelerator] Sends a response to CPU: Creates a CompletionPacket and sends to CPU.";
 
-	if (this->notification_queue.empty()) {
-		this->status == Status::IDLE;
+	if (this->notification_queue_.empty()) {
+		this->status_ == Status::IDLE;
 	} else {
-		uint32_t cmd_id = this->notification_queue.front();
-		this->notification_queue.pop();
+		uint32_t cmd_id = this->notification_queue_.front();
+		this->notification_queue_.pop();
 		this->processCommand(cmd_id);
 	}
 }
 
-uint32_t Accelerator::getMatrixMulLatency(uint32_t _M, uint32_t _K, uint32_t _N) {
-	uint64_t temp = static_cast<uint64_t>(2) * _M * _K * _N;
-	temp /= this->throughput;
+uint32_t Accelerator::getMatrixMulLatency(uint32_t _m, uint32_t _k, uint32_t _n) {
+	uint64_t temp = static_cast<uint64_t>(2) * _m * _k * _n;
+	temp /= top->getParameter<int>("System Config", "accelerator_throughput");
 	return static_cast<uint32_t>(temp);
 }

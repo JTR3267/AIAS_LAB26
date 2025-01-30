@@ -18,13 +18,13 @@
 
 #include "CPU.hh"
 
-void CompletionPacket::visit(Tick when, SimModule& module) {
+void CompletionPacket::visit(Tick _when, SimModule& _module) {
 	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";
 }
 
-void CompletionPacket::visit(Tick when, SimBase& simulator) {
-	if (auto cpu = dynamic_cast<CPU*>(&simulator)) {
-		LABELED_INFO("Cmd-" + std::to_string(this->cmd_id))
+void CompletionPacket::visit(Tick _when, SimBase& _simulator) {
+	if (auto cpu = dynamic_cast<CPU*>(&_simulator)) {
+		LABELED_INFO("Cmd-" + std::to_string(this->cmd_id_))
 		    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
 		cpu->handler(this);
 	}

@@ -19,32 +19,33 @@
 #include "Accelerator.hh"
 
 void CPU::init() {
-	static unsigned int r_seed    = 1028;
-	Tick                rand_tick = 0;
-	this->comp_record_            = std::vector<bool>(this->cmd_num_, false);
-	for (int i = 0; i < this->cmd_num_; i++) {
+	static unsigned int r_seed  = 1028;
+	Tick                tick    = 0;
+	int                 cmd_num = top->getParameter<int>("System Config", "cpu_cmd_num");
+	this->comp_record_          = std::vector<bool>(cmd_num, false);
+	for (int i = 0; i < cmd_num; i++) {
 		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
 
-		uint32_t M = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t K = (rand_r(&r_seed) % 8) * 2 + 2;
-		uint32_t N = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t m = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t k = (rand_r(&r_seed) % 8) * 2 + 2;
+		uint32_t n = (rand_r(&r_seed) % 8) * 2 + 2;
 
 		CLASS_INFO << "Init command | id = " << i;
 
 		Command cmd = {.id_            = i,
 		               .matrix_a_addr_ = addr_a,
-		               .matrix_a_size_ = {M, K},
+		               .matrix_a_size_ = {m, k},
 		               .matrix_b_addr_ = addr_b,
-		               .matrix_b_size_ = {K, N},
+		               .matrix_b_size_ = {k, n},
 		               .matrix_c_addr_ = addr_c,
-		               .matrix_c_size_ = {M, N}};
+		               .matrix_c_size_ = {m, n}};
 
 		cmd_queue_.push(cmd);
-		rand_tick += 4;
-		SendCommandEvent* sendCmdEvent = new SendCommandEvent(this);
-		this->schedule(sendCmdEvent, top->getGlobalTick() + rand_tick);
+		tick += top->getParameter<acalsim::Tick>("System Config", "cpu_cmd_gen_freq");
+		SendCommandEvent* send_cmd_event = new SendCommandEvent(this);
+		this->schedule(send_cmd_event, top->getGlobalTick() + tick);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
 }
@@ -61,19 +62,24 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::handler(CompletionPacket* _compPkt) { receiveCompletion(_compPkt->getCommandID()); }
+void CPU::handler(CompletionPacket* _comp_pkt) {
+	receiveCompletion(_comp_pkt->getCmdID());
+	top->getRecycleContainer()->recycle(_comp_pkt);
+}
 
 void CPU::issueCommand() {
-	Command cmd = cmd_queue_.front();
-	LABELED_INFO("Cmd-" + std::to_string(cmd.id_))
+	Command* cmd = &(cmd_queue_.front());
+	LABELED_INFO("Cmd-" + std::to_string(cmd->id_))
 	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 	// Create a packet;
-	auto pkt = new CommandPacket(cmd);
+	auto           rc      = top->getRecycleContainer();
+	CommandPacket* cmd_pkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd);
+
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
 	Tick remote_delay = 0;
 	// Push the CommandPacket packet to the SimChannel sender port
-	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, (SimPacket*)pkt);
+	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, (SimPacket*)cmd_pkt);
 
 	this->cmd_queue_.pop();
 }

@@ -30,32 +30,32 @@ enum class Status { IDLE, BUSY };
 
 class Accelerator : public CPPSimBase {
 public:
-	Accelerator(std::string name = "Accelerator") : CPPSimBase(name) {
+	Accelerator(std::string _name = "Accelerator") : CPPSimBase(_name) {
 		CLASS_INFO << "Constructing Accelerator...";
-		this->m_port = this->addMasterPort("accelerator-m");
-		this->s_port = this->addSlavePort("accelerator-s", 1);
+		this->m_port_ = this->addMasterPort("accelerator-m");
+		this->s_port_ = this->addSlavePort("accelerator-s", 1);
 
-		this->status = Status::IDLE;
+		this->status_ = Status::IDLE;
 	}
 	~Accelerator() {}
 
 	void step() final;
 
-	void handler(CommandPacket* cmdPkt);
-	void resetStatus() { this->status = Status::IDLE; }
+	void handler(CommandPacket* _cmd_pkt);
+	void resetStatus() { this->status_ = Status::IDLE; }
 
-	uint32_t getMatrixMulLatency(uint32_t M, uint32_t K, uint32_t N) {
-		uint64_t temp = static_cast<uint64_t>(2) * M * K * N;
-		temp /= 16;
+	uint32_t getMatrixMulLatency(uint32_t _m, uint32_t _k, uint32_t _n) {
+		uint64_t temp = static_cast<uint64_t>(2) * _m * _k * _n;
+		temp /= top->getParameter<int>("System Config", "accelerator_throughput");
 		return static_cast<uint32_t>(temp);
 	}
 
 private:
 	// Hardware Connection
-	acalsim::MasterPort* m_port;
-	acalsim::SlavePort*  s_port;
+	acalsim::MasterPort* m_port_;
+	acalsim::SlavePort*  s_port_;
 
-	Status status;
+	Status status_;
 };
 
 #endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_

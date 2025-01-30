@@ -31,19 +31,21 @@ using namespace acalsim;
 class ComputationEvent : public SimEvent {
 public:
 	ComputationEvent() {}
-	ComputationEvent(SimBase* _sim, int _cmd_id) : SimEvent(), sim(_sim), cmd_id(_cmd_id) { this->clearFlags(Managed); }
+	ComputationEvent(SimBase* _sim, int _cmd_id) : SimEvent(), sim_(_sim), cmd_id_(_cmd_id) {
+		this->clearFlags(Managed);
+	}
 	~ComputationEvent() {}
 
 	void process() override;
 
 	void renew(SimBase* _sim, int _cmd_id) {
-		this->sim    = _sim;
-		this->cmd_id = _cmd_id;
+		this->sim_    = _sim;
+		this->cmd_id_ = _cmd_id;
 	}
 
 private:
-	SimBase* sim;
-	int      cmd_id;
+	SimBase* sim_;
+	int      cmd_id_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_

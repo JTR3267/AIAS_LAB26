@@ -26,19 +26,21 @@ using namespace acalsim;
 
 #include "CommandPacket.hh"
 #include "CompletionPacket.hh"
+#include "ReceiveCompletionEvent.hh"
 #include "SendCommandEvent.hh"
 
 class CPU : public CPPSimBase {
 public:
-	CPU(std::string _name = "CPU", int _cmd_num = 5) : CPPSimBase(_name), cmd_num(_cmd_num) {
+	CPU(std::string _name = "CPU") : CPPSimBase(_name) {
 		CLASS_INFO << "Constructing CPU";
-		this->m_port = this->addMasterPort("cpu-m");
-		this->s_port = this->addSlavePort("cpu-s", 1);
+		this->m_port_ = this->addMasterPort("cpu-m");
+		this->s_port_ = this->addSlavePort("cpu-s", 1);
 	}
 	~CPU() {}
 
 	void handler(CompletionPacket* compPkt);
 	void issueCommand();
+	void receiveCompletion(int _cmd_id);
 
 	void init() final;
 	void step() final;
@@ -48,13 +50,11 @@ public:
 
 private:
 	// Hardware Connection
-	acalsim::MasterPort* m_port;
-	acalsim::SlavePort*  s_port;
+	acalsim::MasterPort* m_port_;
+	acalsim::SlavePort*  s_port_;
 
-	std::queue<Command>           cmd_queue;
-	std::unordered_map<int, bool> completion_table;
-
-	int cmd_num;
+	std::queue<Command>           cmd_queue_;
+	std::unordered_map<int, bool> completion_table_;
 };
 
 #endif  // SRC_BASE_INCLUDE_CPU_HH_

@@ -19,6 +19,8 @@
 #include "Accelerator.hh"
 #include "CPU.hh"
 
+#include "SystemConfig.hh"
+
 void TestSystemTop::preSimInitSetup() {
 	this->commandQueuePtr = std::make_shared<acalsim::SharedContainer<CommandQueue>>();
 	this->commandQueuePtr->add();
@@ -45,4 +47,7 @@ void TestSystemTop::registerSimulators() {
 	ChannelPortManager::ConnectPort(cpu, accelerator, "DSAccelerator", "USCPU");
 	/* simB -> simA */
 	ChannelPortManager::ConnectPort(accelerator, cpu, "USCPU", "DSAccelerator");
+
+	auto sys_config = new SystemConfig("System configuration");
+	this->addConfig("System Config", sys_config);
 }
