@@ -57,8 +57,8 @@ void Accelerator::processCommand(Command* _cmd) {
 	CompletionPacket* comp_pkt = rc->acquire<CompletionPacket>(&CompletionPacket::renew, _cmd->id_);
 
 	// Setting local delay & remote delay
-	Tick local_delay  = 0;
-	Tick remote_delay = process_latency + top->getParameter<acalsim::Tick>("System Config", "cpu_update_latency");
+	Tick local_delay  = process_latency;
+	Tick remote_delay = top->getParameter<acalsim::Tick>("System Config", "cpu_update_latency");
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)comp_pkt);
 }

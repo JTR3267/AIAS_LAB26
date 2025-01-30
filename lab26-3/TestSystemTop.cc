@@ -19,6 +19,8 @@
 #include "Accelerator.hh"
 #include "CPU.hh"
 
+#include "SystemConfig.hh"
+
 void TestSystemTop::preSimInitSetup() {
 	this->commandQueuePtr = std::make_shared<acalsim::SharedContainer<CommandQueue>>();
 	this->commandQueuePtr->add();

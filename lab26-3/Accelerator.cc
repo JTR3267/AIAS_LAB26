@@ -59,8 +59,8 @@ void Accelerator::processCommand(uint32_t _cmd_id) {
 	// Create a packet;
 	auto pkt = new CompletionPacket(_cmd_id);
 	// Setting local delay & remote delay
-	Tick local_delay  = 0;
-	Tick remote_delay = process_latency + dynamic_cast<CPU*>(this->getUpStream("USCPU"))->update_latency;
+	Tick local_delay  = process_latency;
+	Tick remote_delay =  top->getParameter<acalsim::Tick>("System Config", "cpu_update_latency");
 	// Push the CommandPacket packet to the SimChannel sender port
 	this->sendPacketViaChannel("USCPU", local_delay, remote_delay, (SimPacket*)pkt);
 }
@@ -80,6 +80,6 @@ void Accelerator::completeCommand(uint32_t _cmd_id) {
 
 uint32_t Accelerator::getMatrixMulLatency(uint32_t _m, uint32_t _k, uint32_t _n) {
 	uint64_t temp = static_cast<uint64_t>(2) * _m * _k * _n;
-	temp /= this->throughput_;
+	temp /= top->getParameter<int>("System Config", "accelerator_throughput");
 	return static_cast<uint32_t>(temp);
 }
