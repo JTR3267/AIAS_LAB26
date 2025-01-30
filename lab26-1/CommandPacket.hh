@@ -25,18 +25,18 @@ using namespace acalsim;
 class CommandPacket : public SimPacket {
 public:
 	CommandPacket() {}
-	CommandPacket(Command _command) : SimPacket(), command_(_command) {}
+	CommandPacket(Command* _command) : SimPacket(), command_(_command) {}
 	~CommandPacket() {}
 
 	void     visit(Tick _when, SimModule& _module) override;
 	void     visit(Tick _when, SimBase& _simulator) override;
-	Command& getCmd() { return this->command_; }
-	int      getCmdID() { return this->getCmd().id_; }
+	Command* getCmd() { return this->command_; }
+	int      getCmdID() { return this->getCmd()->id_; }
 
-	void renew(Command _command) { this->command_ = _command; }
+	void renew(Command* _command) { this->command_ = _command; }
 
 private:
-	Command command_;
+	Command* command_;
 };
 
 #endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_

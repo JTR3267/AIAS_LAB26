@@ -20,7 +20,10 @@
 #include "CompletionPacket.hh"
 #include "ComputationCompletionEvent.hh"
 
-void Accelerator::handler(CommandPacket* _cmd_packet) { this->tryProcessingCommand(&(_cmd_packet->getCmd())); }
+void Accelerator::handler(CommandPacket* _cmd_pkt) { 
+	this->tryProcessingCommand(_cmd_pkt->getCmd());
+	top->getRecycleContainer()->recycle(_cmd_pkt);
+ }
 
 void Accelerator::tryProcessingCommand(Command* _cmd) {
 	if (this->status_ == Status::IDLE) {

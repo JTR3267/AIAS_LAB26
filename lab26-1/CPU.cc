@@ -67,8 +67,8 @@ void CPU::handler(CompletionPacket* _comp_pkt) {
 }
 
 void CPU::issueCommand() {
-	Command cmd = cmd_queue_.front();
-	LABELED_INFO("Cmd-" + std::to_string(cmd.id_))
+	Command* cmd = &(cmd_queue_.front());
+	LABELED_INFO("Cmd-" + std::to_string(cmd->id_))
 	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
 	// Create a packet;
 	auto           rc      = top->getRecycleContainer();
