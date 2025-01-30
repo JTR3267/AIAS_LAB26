@@ -23,7 +23,7 @@
 using namespace acalsim;
 
 #include "CompletionPacket.hh"
-#include "common.hh"
+#include "Common.hh"
 
 class CPU : public CPPSimBase {
 public:

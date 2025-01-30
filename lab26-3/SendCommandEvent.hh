@@ -29,7 +29,7 @@
 using namespace acalsim;
 
 #include "CPU.hh"
-#include "common.hh"
+#include "Common.hh"
 
 class SendCommandEvent : public SimEvent {
 public:
