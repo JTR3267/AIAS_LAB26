@@ -23,7 +23,7 @@
 void CPU::init() {
 	static unsigned int r_seed = 1028;
 
-	for (int i = 0; i < this->cmd_num_; i++) {
+	for (int i = 0; i < top->getParameter<int>("System Config", "cpu_cmd_num"); i++) {
 		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
@@ -47,7 +47,8 @@ void CPU::init() {
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
 	auto              rc             = top->getRecycleContainer();
 	SendCommandEvent* send_cmd_event = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
-	this->scheduleEvent(send_cmd_event, top->getGlobalTick() + 4);
+	this->scheduleEvent(send_cmd_event,
+	                    top->getGlobalTick() + top->getParameter<acalsim::Tick>("System Config", "cpu_cmd_gen_freq"));
 }
 
 void CPU::step() {
@@ -59,8 +60,8 @@ void CPU::step() {
 
 void CPU::cleanup() {
 	bool correct = true;
-
-	for (int i = 0; i < this->cmd_num_; i++) { correct |= this->completion_table_[i]; }
+	int  cmd_num = top->getParameter<int>("System Config", "cpu_cmd_num");
+	for (int i = 0; i < cmd_num; i++) { correct |= this->completion_table_[i]; }
 
 	if (correct) {
 		CLASS_INFO << "All response is received. Simulation is correct";
@@ -72,19 +73,11 @@ void CPU::cleanup() {
 void CPU::handler(CompletionPacket* _comp_pkt) {
 	int id = _comp_pkt->getCmdID();
 
-	LABELED_INFO("Cmd-" + std::to_string(id)) << "[CPU] Receives the completion response from Accelerator.";
-
-	auto it = this->completion_table_.find(id);
-	if (it != this->completion_table_.end()) {
-		bool is_already_resp = it->second;
-		if (is_already_resp) {
-			CLASS_ERROR << "There is duplicate response! | command id = " << std::to_string(id);
-		} else {
-			it->second = true;
-		}
-	} else {
-		CLASS_ERROR << "There is no corresponding request! | command id = " << std::to_string(id);
-	}
+	auto                    rc = top->getRecycleContainer();
+	ReceiveCompletionEvent* receive_comp_event =
+	    rc->acquire<ReceiveCompletionEvent>(&ReceiveCompletionEvent::renew, this, id);
+	this->scheduleEvent(receive_comp_event,
+	                    top->getGlobalTick() + top->getParameter<acalsim::Tick>("System Config", "cpu_update_latency"));
 	top->getRecycleContainer()->recycle(_comp_pkt);
 }
 
@@ -93,7 +86,8 @@ void CPU::masterPortRetry(const std::string& port_name) {
 		if (!this->cmd_queue_.empty()) {
 			auto              rc             = top->getRecycleContainer();
 			SendCommandEvent* send_cmd_event = rc->acquire<SendCommandEvent>(&SendCommandEvent::renew, this);
-			this->scheduleEvent(send_cmd_event, top->getGlobalTick() + 4);
+			this->scheduleEvent(send_cmd_event, top->getGlobalTick() + top->getParameter<acalsim::Tick>(
+			                                                               "System Config", "cpu_cmd_gen_freq"));
 		}
 	}
 }
@@ -116,5 +110,21 @@ void CPU::issueCommand() {
 	} else {
 		LABELED_INFO("Cmd-" + std::to_string(cmd_pkt->getCmd().id_))
 		    << "[CPU] Failed to push the CommandPacket into MasterPort";
+	}
+}
+
+void CPU::receiveCompletion(int _cmd_id) {
+	LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[CPU] Receives the completion response from Accelerator.";
+
+	auto it = this->completion_table_.find(_cmd_id);
+	if (it != this->completion_table_.end()) {
+		bool is_already_resp = it->second;
+		if (is_already_resp) {
+			CLASS_ERROR << "There is duplicate response! | command id = " << std::to_string(_cmd_id);
+		} else {
+			it->second = true;
+		}
+	} else {
+		CLASS_ERROR << "There is no corresponding request! | command id = " << std::to_string(_cmd_id);
 	}
 }

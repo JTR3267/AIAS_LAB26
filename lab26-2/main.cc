@@ -31,6 +31,7 @@ using namespace acalsim;
 // Step 1 include header files of the simulator classes
 #include "Accelerator.hh"
 #include "CPU.hh"
+#include "SystemConfig.hh"
 
 // Step 2. Inherit SimTop to create your own top-level simulation class
 class TestSystemTop : public SimTop {
@@ -51,6 +52,9 @@ public:
 		// connect SimPort
 		acalsim::SimPortManager::ConnectPort(cpu, accelerator, "cpu-m", "accelerator-s");
 		acalsim::SimPortManager::ConnectPort(accelerator, cpu, "accelerator-m", "cpu-s");
+
+		auto sys_config = new SystemConfig("System configuration");
+		this->addConfig("System Config", sys_config);
 	}
 };
 

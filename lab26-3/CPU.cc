@@ -17,9 +17,9 @@
 #include "CPU.hh"
 
 #include "CommandPacket.hh"
+#include "Common.hh"
 #include "SendCommandEvent.hh"
 #include "TestSystemTop.hh"
-#include "Common.hh"
 
 void CPU::init() {
 	static unsigned int r_seed    = 1028;

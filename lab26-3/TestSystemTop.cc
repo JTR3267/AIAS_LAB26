@@ -45,4 +45,7 @@ void TestSystemTop::registerSimulators() {
 	ChannelPortManager::ConnectPort(cpu, accelerator, "DSAccelerator", "USCPU");
 	/* simB -> simA */
 	ChannelPortManager::ConnectPort(accelerator, cpu, "USCPU", "DSAccelerator");
+
+	auto sys_config = new SystemConfig("System configuration");
+	this->addConfig("System Config", sys_config);
 }

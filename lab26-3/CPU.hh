@@ -22,8 +22,8 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "CompletionPacket.hh"
 #include "Common.hh"
+#include "CompletionPacket.hh"
 
 class CPU : public CPPSimBase {
 public:

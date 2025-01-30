@@ -43,7 +43,7 @@ void CPU::init() {
 		               .matrix_c_size_ = {m, n}};
 
 		cmd_queue_.push(cmd);
-		tick += 4;
+		tick += top->getParameter<acalsim::Tick>("System Config", "cpu_cmd_gen_freq");
 		SendCommandEvent* send_cmd_event = new SendCommandEvent(this);
 		this->schedule(send_cmd_event, top->getGlobalTick() + tick);
 	}

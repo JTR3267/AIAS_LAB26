@@ -46,7 +46,7 @@ public:
 
 	uint32_t getMatrixMulLatency(uint32_t _m, uint32_t _k, uint32_t _n) {
 		uint64_t temp = static_cast<uint64_t>(2) * _m * _k * _n;
-		temp /= 16;
+		temp /= top->getParameter<int>("System Config", "accelerator_throughput");
 		return static_cast<uint32_t>(temp);
 	}
 
