@@ -15,24 +15,30 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMMANDPACKET_HH_
-#define SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#ifndef SRC_BASE_INCLUDE_COMMANDEVENT_HH_
+#define SRC_BASE_INCLUDE_COMMANDEVENT_HH_
 
 #include "ACALSim.hh"
 using namespace acalsim;
 
-class CommandPacket : public SimPacket {
-public:
-	CommandPacket(uint32_t _cmd_id) : SimPacket(), cmd_id_(_cmd_id) {}
-	~CommandPacket() {}
+#include "Accelerator.hh"
 
-	void     visit(Tick _when, SimModule& _module) override;
-	void     visit(Tick _when, SimBase& _simulator) override;
-	uint32_t getCmdID() { return this->cmd_id_; }
+class CommandEvent : public SimEvent {
+public:
+	CommandEvent() : SimEvent() {}
+	~CommandEvent() {}
+
+	void process() override;
+	void renew(Accelerator* _accl, uint32_t _cmd_id) {
+		this->accl_   = _accl;
+		this->cmd_id_ = _cmd_id;
+	};
+	uint32_t getCmdID() { return this->cmd_id_; };
 
 private:
+	Accelerator* accl_;
 	// For logging and validation purposes
 	uint32_t cmd_id_;
 };
 
-#endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#endif  // SRC_BASE_INCLUDE_COMMANDEVENT_HH_

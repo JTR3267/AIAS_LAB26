@@ -23,18 +23,16 @@
 using namespace acalsim;
 
 #include "Common.hh"
-#include "CompletionPacket.hh"
 
 class CPU : public CPPSimBase {
 public:
 	CPU(std::string name_ = "CPU") : CPPSimBase(name_) { CLASS_INFO << "Constructing CPU"; }
 	~CPU() {}
 
-	void          init();
-	void          cleanup();
-	void          handler(CompletionPacket* _comp_pkt);
-	void          issueCommand(const Command& _cmd);
-	void          receiveCompletion(int _cmd_id);
+	void init();
+	void cleanup();
+	void issueCommand(const Command& _cmd);
+	void receiveCompletion(int _cmd_id);
 
 private:
 	std::queue<uint32_t> cmd_queue_;

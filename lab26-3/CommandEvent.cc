@@ -14,18 +14,10 @@
  * limitations under the License.
  */
 
-#include "CommandPacket.hh"
+#include "CommandEvent.hh"
 
-#include "Accelerator.hh"
-
-void CommandPacket::visit(Tick _when, SimModule& _module) {
-	CLASS_ERROR << "void CommandPacket::visit(SimModule& module)is not implemented yet!";
-}
-
-void CommandPacket::visit(Tick _when, SimBase& _simulator) {
+void CommandEvent::process() {
 	LABELED_INFO("Cmd-" + std::to_string(this->getCmdID()))
-	    << "[CommandPacket] visit() invokes Accelerator::handler(CommandPacket*).";
-
-	// Generator handler()";
-	dynamic_cast<Accelerator*>(&_simulator)->handler(this);
+	    << "[CommandEvent] process() invokes  Accelerator::tryProcessingCommand().";
+	this->accl_->tryProcessingCommand(this->getCmdID());
 }

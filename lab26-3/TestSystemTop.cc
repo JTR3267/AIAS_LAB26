@@ -18,7 +18,6 @@
 
 #include "Accelerator.hh"
 #include "CPU.hh"
-
 #include "SystemConfig.hh"
 
 void TestSystemTop::preSimInitSetup() {

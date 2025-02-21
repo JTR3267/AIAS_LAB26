@@ -16,16 +16,17 @@
 
 #include "CPU.hh"
 
-#include "CommandPacket.hh"
+#include "Accelerator.hh"
+#include "CommandEvent.hh"
 #include "Common.hh"
 #include "SendCommandEvent.hh"
 #include "TestSystemTop.hh"
 
 void CPU::init() {
-	static unsigned int r_seed    = 1028;
-	Tick                tick = 0;
-	int cmd_num = top->getParameter<int>("System Config", "cpu_cmd_num");
-	this->comp_record_            = std::vector<bool>(cmd_num, false);
+	static unsigned int r_seed  = 1028;
+	Tick                tick    = 0;
+	int                 cmd_num = top->getParameter<int>("System Config", "cpu_cmd_num");
+	this->comp_record_          = std::vector<bool>(cmd_num, false);
 	for (int i = 0; i < cmd_num; i++) {
 		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
@@ -63,25 +64,23 @@ void CPU::cleanup() {
 	}
 }
 
-void CPU::handler(CompletionPacket* _comp_pkt) {
-	this->receiveCompletion(_comp_pkt->getCmdID());
-	top->getRecycleContainer()->recycle(_comp_pkt);
-}
-
 void CPU::issueCommand(const Command& _cmd) {
 	uint32_t cmd_id = cmd_queue_.front();
 	LABELED_INFO("Cmd-" + std::to_string(cmd_id))
-	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
+	    << "[CPU] Sends a request to Accelerator: Creates a CommandEvent and sends to Accelerator.";
 
 	auto cmd_queue_ptr = std::dynamic_pointer_cast<TestSystemTop>(top)->getCommandQueuePtr();
 	cmd_queue_ptr->run(0, &CommandQueue::push, _cmd);
-	// Create a packet;
-	auto pkt = new CommandPacket(cmd_id);
+	// Create a CommandEvent & EventPacket
+	auto event = acalsim::top->getRecycleContainer()->acquire<CommandEvent>();
+	auto accl  = (Accelerator*)this->getDownStream("DSAccelerator");
+	event->renew(accl, cmd_id);
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
 	Tick remote_delay = 0;
-	// Push the CommandPacket packet to the SimChannel sender port
-	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, pkt);
+	// Push the CommandEvent packet to the SimChannel sender port
+	auto eventPkt = new EventPacket(event, top->getGlobalTick() + 1);
+	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, eventPkt);
 
 	this->cmd_queue_.pop();
 }
