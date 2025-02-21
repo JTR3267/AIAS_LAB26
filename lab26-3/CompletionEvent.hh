@@ -14,18 +14,30 @@
  * limitations under the License.
  */
 
-#include "CompletionPacket.hh"
+#ifndef SRC_BASE_INCLUDE_COMPLETIONEVENT_HH_
+#define SRC_BASE_INCLUDE_COMPLETIONEVENT_HH_
+
+#include "ACALSim.hh"
+using namespace acalsim;
 
 #include "CPU.hh"
 
-void CompletionPacket::visit(Tick _when, SimModule& _module) {
-	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";
-}
+class CompletionEvent : public SimEvent {
+public:
+	CompletionEvent() : SimEvent() {}
+	~CompletionEvent() {}
 
-void CompletionPacket::visit(Tick _when, SimBase& _simulator) {
-	LABELED_INFO("Cmd-" + std::to_string(this->getCmdID()))
-	    << "[CompletionPacket] visit() invokes CPU::handler(CompletionPacket*).";
+	void process() override;
+	void renew(CPU* _cpu, uint32_t _cmd_id) {
+		this->cpu_    = _cpu;
+		this->cmd_id_ = _cmd_id;
+	};
+	uint32_t getCmdID() { return this->cmd_id_; };
 
-	// Generator handler()";
-	dynamic_cast<CPU*>(&_simulator)->handler(this);
-}
+private:
+	CPU* cpu_;
+	// For logging and validation purposes
+	uint32_t cmd_id_;
+};
+
+#endif  // SRC_BASE_INCLUDE_COMPLETIONEVENT_HH_

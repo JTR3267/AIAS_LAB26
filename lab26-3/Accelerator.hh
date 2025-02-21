@@ -22,8 +22,6 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "CommandPacket.hh"
-
 enum class Status { IDLE, BUSY };
 
 class Accelerator : public CPPSimBase {
@@ -31,7 +29,6 @@ public:
 	Accelerator(std::string _name = "Accelerator") : CPPSimBase(_name) { CLASS_INFO << "Constructing Accelerator..."; }
 	~Accelerator() {}
 
-	void     handler(CommandPacket* _cmd_pkt);
 	void     tryProcessingCommand(uint32_t _cmd_id);
 	void     processCommand(uint32_t _cmd_id);
 	void     completeCommand(uint32_t _cmd_id);
