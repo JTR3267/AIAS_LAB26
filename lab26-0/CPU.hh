@@ -1,5 +1,5 @@
 /*
- * Copyright 2023-2024 Playlab/ACAL
+ * Copyright 2025 Playlab/ACAL
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,28 +14,20 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_CPU_HH_
-#define SRC_BASE_INCLUDE_CPU_HH_
+#ifndef LAB26_0_CPU_HH_
+#define LAB26_0_CPU_HH_
 
 #include <string>
 
 #include "ACALSim.hh"
-#include "Command.hh"
 
-using namespace acalsim;
-
-class CPU : public CPPSimBase {
+class CPU : public acalsim::CPPSimBase {
 public:
-	CPU(std::string name_ = "CPU") : CPPSimBase(name_) { CLASS_INFO << "Constructing CPU"; }
-	~CPU() {}
+	CPU(std::string name_) : acalsim::CPPSimBase(name_) { CLASS_INFO << "Constructing " << name_; }
+	virtual ~CPU() = default;
 
-	void init();
-	void cleanup();
-
-private:
-	std::queue<Command> cmd_queue_;
-	std::vector<bool>   comp_record_;
-	int                 cmd_num_ = 5;
+	void init() {}
+	void cleanup() {}
 };
 
-#endif  // SRC_BASE_INCLUDE_CPU_HH_
+#endif  // LAB26_0_CPU_HH_

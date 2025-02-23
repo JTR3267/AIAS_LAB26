@@ -1,5 +1,5 @@
 /*
- * Copyright 2023-2024 Playlab/ACAL
+ * Copyright 2025 Playlab/ACAL
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,23 +14,24 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_ACCELERATOR_HH_
-#define SRC_BASE_INCLUDE_ACCELERATOR_HH_
+#ifndef LAB26_0_MATMULACCELERATOR_HH_
+#define LAB26_0_MATMULACCELERATOR_HH_
 
 #include <string>
 
 #include "ACALSim.hh"
-using namespace acalsim;
 
-#include "Command.hh"
-
-class Accelerator : public CPPSimBase {
+class MatMulAccelerator : public acalsim::CPPSimBase {
 public:
-	Accelerator(std::string name = "Accelerator") : CPPSimBase(name) { CLASS_INFO << "Constructing Accelerator..."; }
-	~Accelerator() {}
+	MatMulAccelerator(std::string _name) : acalsim::CPPSimBase(_name) { CLASS_INFO << "Constructing " << _name; }
+	virtual ~MatMulAccelerator() = default;
 
-	void processCommand();
-	void completeCommand();
+	void init() {}
+	void cleanup() {}
+
+private:
+	int  throughput_ = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
+	bool busy_       = false;
 };
 
-#endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_
+#endif  // LAB26_0_MATMULACCELERATOR_HH_
