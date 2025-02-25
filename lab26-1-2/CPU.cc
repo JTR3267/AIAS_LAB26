@@ -40,7 +40,8 @@ void CPU::issueCmd(std::shared_ptr<MatMulCommand> _cmd) {
 	// Insert the command id into the outstanding set for completion check in the future
 	this->outstanding_id_set_.insert(_cmd->id_);
 
-	LABELED_INFO(this->getName()) << "[Cmd-" << _cmd->id_ << "] Sends a CmdPacket to MatMulAccelerator.";
+	LABELED_INFO(this->getName()) << "[Cmd-" << _cmd->id_ << "] Sends a CmdPacket with " << _cmd->toString()
+	                              << " to MatMulAccelerator.";
 }
 
 void CPU::completeResp(size_t _id) {
