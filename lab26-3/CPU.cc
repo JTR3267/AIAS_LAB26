@@ -17,8 +17,8 @@
 #include "CPU.hh"
 
 #include "Accelerator.hh"
-#include "CommandEvent.hh"
 #include "Common.hh"
+#include "InjectRequestEvent.hh"
 #include "SendCommandEvent.hh"
 #include "TestSystemTop.hh"
 
@@ -46,7 +46,7 @@ void CPU::init() {
 		               .matrix_c_size_ = {m, n}};
 		cmd_queue_.push(i);
 		tick += top->getParameter<acalsim::Tick>("System Config", "cpu_cmd_gen_freq");
-		SendCommandEvent* send_cmd_event = new SendCommandEvent(this, cmd);
+		InjectRequestEvent* send_cmd_event = new InjectRequestEvent(this, cmd);
 		this->schedule(send_cmd_event, top->getGlobalTick() + tick);
 	}
 	CLASS_INFO << "command queue size = " << std::to_string(this->cmd_queue_.size());
@@ -67,18 +67,18 @@ void CPU::cleanup() {
 void CPU::issueCommand(const Command& _cmd) {
 	uint32_t cmd_id = cmd_queue_.front();
 	LABELED_INFO("Cmd-" + std::to_string(cmd_id))
-	    << "[CPU] Sends a request to Accelerator: Creates a CommandEvent and sends to Accelerator.";
+	    << "[CPU] Sends a request to Accelerator: Creates a SendCommandEvent and sends to Accelerator.";
 
 	auto cmd_queue_ptr = std::dynamic_pointer_cast<TestSystemTop>(top)->getCommandQueuePtr();
 	cmd_queue_ptr->run(0, &CommandQueue::push, _cmd);
-	// Create a CommandEvent & EventPacket
-	auto event = acalsim::top->getRecycleContainer()->acquire<CommandEvent>();
+	// Create a SendCommandEvent & EventPacket
+	auto event = acalsim::top->getRecycleContainer()->acquire<SendCommandEvent>();
 	auto accl  = (Accelerator*)this->getDownStream("DSAccelerator");
 	event->renew(accl, cmd_id);
 	// Setting local delay & remote delay
 	Tick local_delay  = 0;
 	Tick remote_delay = 0;
-	// Push the CommandEvent packet to the SimChannel sender port
+	// Push the SendCommandEvent packet to the SimChannel sender port
 	auto eventPkt = new EventPacket(event, top->getGlobalTick() + 1);
 	this->sendPacketViaChannel("DSAccelerator", local_delay, remote_delay, eventPkt);
 

@@ -13,11 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "InjectRequestEvent.hh"
 
-#include "CommandEvent.hh"
-
-void CommandEvent::process() {
-	LABELED_INFO("Cmd-" + std::to_string(this->getCmdID()))
-	    << "[CommandEvent] process() invokes  Accelerator::tryProcessingCommand().";
-	this->accl_->tryProcessingCommand(this->getCmdID());
-}
+void InjectRequestEvent::process() { dynamic_cast<CPU*>(this->sim_)->issueCommand(this->cmd_); }

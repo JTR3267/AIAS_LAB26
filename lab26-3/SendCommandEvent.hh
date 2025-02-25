@@ -1,3 +1,4 @@
+
 /*
  * Copyright 2023-2024 Playlab/ACAL
  *
@@ -14,32 +15,30 @@
  * limitations under the License.
  */
 
-/* @file
- * TrafficEvent Interface
- */
-
 #ifndef SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
 #define SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_
-
-#include <functional>
-#include <iostream>
-#include <string>
 
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "CPU.hh"
-#include "Common.hh"
+#include "Accelerator.hh"
 
 class SendCommandEvent : public SimEvent {
 public:
-	SendCommandEvent(SimBase* _sim, Command _cmd) : SimEvent(), sim_(_sim), cmd_(_cmd) {}
+	SendCommandEvent() : SimEvent() {}
+	~SendCommandEvent() {}
 
 	void process() override;
+	void renew(Accelerator* _accl, uint32_t _cmd_id) {
+		this->accl_   = _accl;
+		this->cmd_id_ = _cmd_id;
+	};
+	uint32_t getCmdID() { return this->cmd_id_; };
 
 private:
-	SimBase* sim_;
-	Command  cmd_;
+	Accelerator* accl_;
+	// For logging and validation purposes
+	uint32_t cmd_id_;
 };
 
 #endif  // SRC_BASE_INCLUDE_SENDCOMMANDEVENT_HH_

@@ -29,7 +29,7 @@ void Accelerator::tryProcessingCommand(uint32_t _cmd_id) {
 	} else if (this->status_ == Status::BUSY) {
 		LABELED_INFO("Cmd-" + std::to_string(_cmd_id))
 		    << "[" << this->getName() << "] tries to process the command. Failed => Pushes to command Queue.";
-		this->notification_queue_.push(_cmd_id);
+		this->req_queue_.push(_cmd_id);
 	} else {
 		CLASS_ERROR << "Accelerator status is not define!";
 	}
@@ -67,11 +67,11 @@ void Accelerator::completeCommand(uint32_t _cmd_id) {
 	LABELED_INFO("Cmd-" + std::to_string(_cmd_id))
 	    << "[Accelerator] Sends a response to CPU: Creates a CompletionEvent and sends to CPU.";
 
-	if (this->notification_queue_.empty()) {
+	if (this->req_queue_.empty()) {
 		this->status_ == Status::IDLE;
 	} else {
-		uint32_t cmd_id = this->notification_queue_.front();
-		this->notification_queue_.pop();
+		uint32_t cmd_id = this->req_queue_.front();
+		this->req_queue_.pop();
 		this->processCommand(cmd_id);
 	}
 }

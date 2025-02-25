@@ -1,7 +1,7 @@
 # base/CMakeLists.txt
 
 # Define a library target `lab26-3_components`:
-# - Source files: TestSystemTop.cc, CPU.cc, Accelerator.cc CommandEvent.cc CompletionEvent.cc ComputationEvent.cc SendCommandEvent.cc
+# - Source files: TestSystemTop.cc, CPU.cc, Accelerator.cc SendCommandEvent.cc CompletionEvent.cc ComputationEvent.cc InjectRequestEvent.cc
 # - Include directories: Current source directory
 # - Linked libraries: ACALSim::acalsim
 add_library(
@@ -9,10 +9,10 @@ add_library(
     TestSystemTop.cc
     CPU.cc
     Accelerator.cc
-    CommandEvent.cc
+    SendCommandEvent.cc
     CompletionEvent.cc
     ComputationCompletionEvent.cc
-    SendCommandEvent.cc
+    InjectRequestEvent.cc
 )
 target_include_directories(
     lab26-3_components
