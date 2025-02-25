@@ -1,5 +1,5 @@
 /*
- * Copyright 2023-2024 Playlab/ACAL
+ * Copyright 2025 Playlab/ACAL
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,25 +14,33 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
-#define SRC_BASE_INCLUDE_COMPLETIONPACKET_HH_
+#ifndef LAB26_1_2_CPU_HH_
+#define LAB26_1_2_CPU_HH_
+
+#include <memory>
+#include <string>
+#include <unordered_set>
 
 #include "ACALSim.hh"
-using namespace acalsim;
 
-class CompletionPacket : public SimPacket {
+struct MatMulCommand;
+
+class CPU : public acalsim::CPPSimBase {
 public:
-	CompletionPacket() {}
-	CompletionPacket(uint32_t _cmd_id) : SimPacket(), cmd_id_(_cmd_id) {}
+	CPU(std::string name_) : acalsim::CPPSimBase(name_) {}
+	virtual ~CPU() = default;
 
-	void visit(Tick _when, SimModule& _module) override;
-	void visit(Tick _when, SimBase& _simulator) override;
+	void init() override;
+	void cleanup() override;
 
-	int  getCmdID() { return this->cmd_id_; }
-	void renew(uint32_t _cmd_id) { this->cmd_id_ = _cmd_id; }
+	void issueCmd(std::shared_ptr<MatMulCommand> _cmd);
+	void completeResp(size_t _id);
+
+protected:
+	static std::shared_ptr<MatMulCommand> genCmd();
 
 private:
-	uint32_t cmd_id_;
+	std::unordered_set<size_t> outstanding_id_set_;
 };
 
-#endif  // SRC_BASE_INCLUDE_DATAREQ_HH_
+#endif  // LAB26_1_2_CPU_HH_

@@ -26,8 +26,8 @@ public:
 	CPU(std::string name_) : acalsim::CPPSimBase(name_) { CLASS_INFO << "Constructing " << name_; }
 	virtual ~CPU() = default;
 
-	void init() {}
-	void cleanup() {}
+	void init() override {}
+	void cleanup() override {}
 };
 
 #endif  // LAB26_0_CPU_HH_

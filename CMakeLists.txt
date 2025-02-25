@@ -31,7 +31,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 # Subdirectories
 
 add_subdirectory(lab26-0)
-add_subdirectory(lab26-1)
+add_subdirectory(lab26-1-1)
+add_subdirectory(lab26-1-2)
 add_subdirectory(lab26-2)
 add_subdirectory(lab26-3)
 

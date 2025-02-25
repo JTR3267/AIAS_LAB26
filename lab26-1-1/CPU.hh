@@ -1,5 +1,5 @@
 /*
- * Copyright 2023-2024 Playlab/ACAL
+ * Copyright 2025 Playlab/ACAL
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,33 +14,34 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
-#define SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#ifndef LAB26_1_1_CPU_HH_
+#define LAB26_1_1_CPU_HH_
 
-#include <functional>
-#include <iostream>
+#include <memory>
 #include <string>
+#include <unordered_set>
 
 #include "ACALSim.hh"
-#include "Accelerator.hh"
 
-using namespace acalsim;
+struct MatMulCommand;
 
-class ComputationCompletionEvent : public SimEvent {
+class CPU : public acalsim::CPPSimBase {
 public:
-	ComputationCompletionEvent() : SimEvent() {}
-	~ComputationCompletionEvent() {}
+	CPU(std::string name_) : acalsim::CPPSimBase(name_) {}
+	virtual ~CPU() = default;
 
-	void process() override;
-	void renew(Accelerator* _accl, Command* _cmd) {
-		accl_ = _accl;
-		cmd_  = _cmd;
-	};
-	int getCmdID() { return this->cmd_->id_; }
+	void init() override;
+	void cleanup() override;
+
+	void issueCmd(std::shared_ptr<MatMulCommand> _cmd);
+	void processResp(size_t _id);
+	void completeResp(size_t _id);
+
+protected:
+	static std::shared_ptr<MatMulCommand> genCmd();
 
 private:
-	Accelerator* accl_;
-	Command*     cmd_;
+	std::unordered_set<size_t> outstanding_id_set_;
 };
 
-#endif  // SRC_BASE_INCLUDE_COMPUTATIONEVENT_HH_
+#endif  // LAB26_1_1_CPU_HH_

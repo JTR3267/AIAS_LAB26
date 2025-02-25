@@ -26,12 +26,12 @@ public:
 	MatMulAccelerator(std::string _name) : acalsim::CPPSimBase(_name) { CLASS_INFO << "Constructing " << _name; }
 	virtual ~MatMulAccelerator() = default;
 
-	void init() {}
-	void cleanup() {}
+	void init() override {}
+	void cleanup() override {}
 
 private:
-	int  throughput_ = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
-	bool busy_       = false;
+	uint32_t throughput_ = 16;  // The throughput of the MatMul accelerator is 16 MACs/cycle.
+	bool     busy_       = false;
 };
 
 #endif  // LAB26_0_MATMULACCELERATOR_HH_
