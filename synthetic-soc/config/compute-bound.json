@@ -2,7 +2,7 @@
   "SoCConfig": {
     "n_pes": 4,
     "pe_mem_size": 4194304,
-    "gmem_size": 16777216,
+    "gmem_size": 41943040,
     "gmem_port_width": 4
   },
   "WorkloadConfig": {

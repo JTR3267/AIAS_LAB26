@@ -14,9 +14,14 @@ public:
 public:
 	MemReqPacket() = default;
 
-	void renew(uint32_t _addr, size_t _size, Mode _mode, uint8_t* _data_ptr);
+	void renew(uint32_t _addr, size_t _size, Mode _mode, uint8_t* _data_ptr, std::string _master_name);
 
-	acalsim::system_id_t getTid() const;
+	const acalsim::system_id_t& getTid() const { return this->tid_; }
+	const uint32_t&             getAddr() const { return this->addr_; }
+	const size_t&               getSize() const { return this->size_; }
+	const Mode&                 getMode() const { return this->mode_; }
+	uint8_t* const&             getDataPtr() const { return this->data_ptr_; }
+	const std::string&          getMasterName() const { return this->master_name_; }
 
 	void visit(acalsim::Tick _when, acalsim::SimBase& _simulator) override;
 	void visit(acalsim::Tick _when, acalsim::SimModule& _module) override {}
@@ -27,6 +32,7 @@ private:
 	size_t               size_     = 0;
 	Mode                 mode_     = Mode::UNDEFINED;
 	uint8_t*             data_ptr_ = nullptr;
+	std::string          master_name_;
 
 	inline static std::atomic<acalsim::system_id_t> next_tid = 0;
 };
@@ -37,7 +43,8 @@ public:
 
 	void renew(acalsim::system_id_t _tid, uint8_t* _data_ptr);
 
-	acalsim::system_id_t getTid() const { return this->tid_; }
+	const acalsim::system_id_t& getTid() const { return this->tid_; }
+	uint8_t* const&             getDataPtr() const { return this->data_ptr_; }
 
 	void visit(acalsim::Tick _when, acalsim::SimBase& _simulator) override;
 	void visit(acalsim::Tick _when, acalsim::SimModule& _module) override {}
@@ -45,21 +52,6 @@ public:
 private:
 	acalsim::system_id_t tid_      = -1;
 	uint8_t*             data_ptr_ = nullptr;
-};
-
-class MemWriteRespPacket : public acalsim::SimPacket {
-public:
-	MemWriteRespPacket() = default;
-
-	void renew(acalsim::system_id_t _tid);
-
-	acalsim::system_id_t getTid() const { return this->tid_; }
-
-	void visit(acalsim::Tick _when, acalsim::SimBase& _simulator) override;
-	void visit(acalsim::Tick _when, acalsim::SimModule& _module) override {}
-
-private:
-	acalsim::system_id_t tid_ = -1;
 };
 
 #endif  // SYNTHETIC_SOC_INCLUDE_MEMPACKETS_HH_

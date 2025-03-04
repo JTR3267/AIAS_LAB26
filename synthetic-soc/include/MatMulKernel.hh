@@ -7,6 +7,7 @@
 #include <queue>
 
 #include "ACALSim.hh"
+#include "MemPackets.hh"
 
 class MemReqPacket;
 struct MatMulKernelLaunchInfo;
@@ -19,7 +20,7 @@ struct MatMulShape {
 	std::string toString() const;
 };
 
-class MatMulKernelBase {
+class MatMulKernelBase : virtual public acalsim::HashableType {
 public:
 	using addr_t = uint32_t;
 
@@ -27,7 +28,7 @@ public:
 	MatMulKernelBase()          = default;
 	virtual ~MatMulKernelBase() = default;
 
-	// virtual void initGlobalMem(uint8_t* _mem) const = 0;
+	virtual void initGlobalMem(std::shared_ptr<uint8_t[]> _mem) const = 0;
 
 	virtual std::queue<std::shared_ptr<MatMulKernelLaunchInfo>> getLaunchInfos(size_t _tile_m_dim,
 	                                                                           size_t _tile_n_dim) const = 0;
@@ -37,17 +38,20 @@ public:
 	virtual void loadInputTensors(const MatMulShape&         _tile_idx,
 	                              size_t                     _gmem_line_size,
 	                              uint8_t*                   _local_mem,
-	                              size_t                     _local_mem_size,
+	                              const std::string&         _master_name,
 	                              std::queue<MemReqPacket*>& _pkt_queue) const = 0;
 
 	virtual void storeOutputTensors(const MatMulShape&         _tile_idx,
 	                                size_t                     _gmem_line_size,
 	                                uint8_t*                   _local_mem,
+	                                const std::string&         _master_name,
 	                                std::queue<MemReqPacket*>& _pkt_queue) const = 0;
 
-	virtual void execSubTile(const MatMulShape& _tile_idx,
-	                         const MatMulShape& _subtile_idx,
-	                         uint8_t*           _local_mem) const = 0;
+	virtual void execSubTile(const MatMulShape& _subtile_idx, uint8_t* _local_mem) const = 0;
+
+	virtual bool verifyResult(std::shared_ptr<uint8_t[]> _mem) const = 0;
+
+	virtual size_t getTileMemSize() const = 0;
 };
 
 template <typename TAElem, typename TBElem, typename TCElem>
@@ -67,7 +71,7 @@ public:
 
 	virtual ~MatMulKernel() = default;
 
-	// void initGlobalMem(uint8_t* _mem) const override;
+	void initGlobalMem(std::shared_ptr<uint8_t[]> _mem) const override;
 
 	std::queue<std::shared_ptr<MatMulKernelLaunchInfo>> getLaunchInfos(size_t _tile_m_dim,
 	                                                                   size_t _tile_n_dim) const override;
@@ -77,15 +81,35 @@ public:
 	void loadInputTensors(const MatMulShape&         _tile_idx,
 	                      size_t                     _gmem_line_size,
 	                      uint8_t*                   _local_mem,
-	                      size_t                     _local_mem_size,
+	                      const std::string&         _master_name,
 	                      std::queue<MemReqPacket*>& _pkt_queue) const override;
 
 	void storeOutputTensors(const MatMulShape&         _tile_idx,
 	                        size_t                     _gmem_line_size,
 	                        uint8_t*                   _local_mem,
+	                        const std::string&         _master_name,
 	                        std::queue<MemReqPacket*>& _pkt_queue) const override;
 
-	void execSubTile(const MatMulShape& _tile_idx, const MatMulShape& _subtile_idx, uint8_t* _local_mem) const override;
+	void execSubTile(const MatMulShape& _subtile_idx, uint8_t* _local_mem) const override;
+
+	bool verifyResult(std::shared_ptr<uint8_t[]> _mem) const override;
+
+	size_t getTileMemSize() const override;
+
+protected:
+	void genTensorMemReq(addr_t                     _addr,            // global memory address
+	                     size_t                     _elem_size,       // bytes per element
+	                     size_t                     _tile_h_idx,      // height indices of the tile
+	                     size_t                     _tile_w_idx,      // width indices of the tile
+	                     size_t                     _tile_h_size,     // height of the tile
+	                     size_t                     _tile_w_size,     // width of the tile
+	                     size_t                     _tensor_h_size,   // height of the tensor
+	                     size_t                     _tensor_w_size,   // width of the tensor
+	                     uint8_t*                   _local_tile_mem,  // tile pointer in local memory
+	                     size_t                     _gmem_line_size,  // global memory line size
+	                     MemReqPacket::Mode         _gmem_op,
+	                     const std::string&         _master_name,
+	                     std::queue<MemReqPacket*>& _pkt_queue) const;
 
 private:
 	addr_t mat_a_addr_ = 0;

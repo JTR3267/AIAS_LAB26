@@ -17,13 +17,13 @@ class MemWriteRespPacket;
 
 class PE : public acalsim::CPPSimBase {
 	friend class PEMatMulSubTileEvent;
+	friend class PEWriteCompletionEvent;
 
 public:
 	PE(const std::string& _name);
 
 	void handlePkt(MatMulKernelLaunchPacket* _pkt);
 	void handlePkt(MemReadRespPacket* _pkt);
-	void handlePkt(MemWriteRespPacket* _pkt);
 
 	static std::string getStandardizedName(size_t _idx) { return "PE-" + std::to_string(_idx); }
 
