@@ -7,6 +7,15 @@
 
 #include "ACALSim.hh"
 
+/**
+ * @class MemReqPacket
+ * @brief Packet class for memory request operations in the synthetic simulator.
+ *
+ * This class represents a memory request packet, used to initiate read or write
+ * operations to a memory bank. It carries information such as the memory address,
+ * size, operation mode (read/write), data pointer, and the requesting entity's name.
+ * Each packet is assigned a unique transaction ID (TID) for tracking.
+ */
 class MemReqPacket : public acalsim::SimPacket {
 public:
 	enum class Mode { UNDEFINED, READ, WRITE };
@@ -34,9 +43,18 @@ private:
 	uint8_t*             data_ptr_ = nullptr;
 	std::string          master_name_;
 
-	inline static std::atomic<acalsim::system_id_t> next_tid = 0;
+	inline static std::atomic<acalsim::system_id_t> next_tid = 0;  ///< Atomic counter for generating unique TIDs.
 };
 
+/**
+ * @class MemReadRespPacket
+ * @brief Packet class for memory read response operations in the synthetic simulator.
+ *
+ * This class represents a response packet for a memory read operation, carrying the
+ * requested data back to the initiator (e.g., a Processing Element). It includes the
+ * transaction ID (TID) to match the response with the original request, along with
+ * a pointer to the read data which is originally provided by the initiator.
+ */
 class MemReadRespPacket : public acalsim::SimPacket {
 public:
 	MemReadRespPacket() = default;

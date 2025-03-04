@@ -206,10 +206,10 @@ void MatMulKernel<TAElem, TBElem, TCElem>::execSubTile(const MatMulShape& _subti
 }
 
 template <typename TAElem, typename TBElem, typename TCElem>
-bool MatMulKernel<TAElem, TBElem, TCElem>::verifyResult(std::shared_ptr<uint8_t[]> _mem) const {
-	TAElem* mat_a     = reinterpret_cast<TAElem*>(_mem.get() + this->mat_a_addr_);
-	TBElem* mat_b     = reinterpret_cast<TBElem*>(_mem.get() + this->mat_b_addr_);
-	TCElem* mat_c     = reinterpret_cast<TCElem*>(_mem.get() + this->mat_c_addr_);
+bool MatMulKernel<TAElem, TBElem, TCElem>::verifyResult(std::shared_ptr<uint8_t[]> _gmem) const {
+	TAElem* mat_a     = reinterpret_cast<TAElem*>(_gmem.get() + this->mat_a_addr_);
+	TBElem* mat_b     = reinterpret_cast<TBElem*>(_gmem.get() + this->mat_b_addr_);
+	TCElem* mat_c     = reinterpret_cast<TCElem*>(_gmem.get() + this->mat_c_addr_);
 	TCElem* mat_c_tmp = new TCElem[this->problem_shape_.m_ * this->problem_shape_.n_];
 
 	for (size_t idx = 0; idx < this->problem_shape_.m_ * this->problem_shape_.n_; ++idx) { mat_c_tmp[idx] = 0; }
