@@ -4,18 +4,18 @@
 
 #include "MemPackets.hh"
 
-MemBank::MemBank(const std::string&            _name,
-                 std::shared_ptr<uint8_t[]>    _mem_ptr,
-                 MemBank::addr_t               _base_addr,
-                 size_t                        _mem_size,
-                 size_t                        _line_size,
-                 std::function<addr_t(addr_t)> _addr_legalizer)
+MemBank::MemBank(const std::string&                  _name,
+                 std::shared_ptr<uint8_t[]>          _mem_ptr,
+                 MemBank::addr_t                     _base_addr,
+                 size_t                              _mem_size,
+                 size_t                              _line_size,
+                 std::function<bool(addr_t, size_t)> _addr_boundary_check)
     : acalsim::CPPSimBase(_name),
       mem_ptr_(_mem_ptr),
       base_addr_(_base_addr),
       mem_size_(_mem_size),
       line_size_(_line_size),
-      addr_legalizer_(_addr_legalizer) {}
+      addr_boundary_check_(_addr_boundary_check) {}
 
 void MemBank::handlePkt(MemReqPacket* _pkt) {
 	LABELED_ASSERT(this->checkBoundary(_pkt->getAddr(), _pkt->getSize()), this->getName());
@@ -48,8 +48,7 @@ void MemBank::memWrite(uint8_t* _src_ptr, addr_t _addr, size_t _size) {
 }
 
 bool MemBank::checkBoundary(addr_t _addr, size_t _size) const {
-	addr_t aligned_addr = this->addr_legalizer_(_addr);
-	bool   gmem_check   = this->base_addr_ <= _addr && (_addr + _size - this->base_addr_) <= this->mem_size_;
-	bool   bank_check   = aligned_addr <= _addr && _addr + _size <= aligned_addr + this->line_size_;
+	bool gmem_check = this->base_addr_ <= _addr && (_addr + _size - this->base_addr_) <= this->mem_size_;
+	bool bank_check = this->addr_boundary_check_(_addr, _size);
 	return gmem_check && bank_check;
 }

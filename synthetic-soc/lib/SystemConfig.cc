@@ -4,10 +4,10 @@
 
 SoCConfig::SoCConfig(const std::string& _name) : acalsim::SimConfig(_name) {
 	this->addParameter<int>("n_pes", 4, acalsim::ParamType::INT);
+	this->addParameter<int>("n_gmem_banks", 4, acalsim::ParamType::INT);
 	this->addParameter<int>("pe_mem_size", 4096, acalsim::ParamType::INT);  // in bytes
 	this->addParameter<int>("gmem_size", 65536, acalsim::ParamType::INT);   // in bytes
 	this->addParameter<int>("gmem_port_width", 4, acalsim::ParamType::INT);
-	this->addParameter<int>("gmem_req_queue_len", 16, acalsim::ParamType::INT);
 }
 
 WorkloadConfig::WorkloadConfig(const std::string& _name) : acalsim::SimConfig(_name) {

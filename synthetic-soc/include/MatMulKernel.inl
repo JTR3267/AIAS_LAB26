@@ -114,47 +114,47 @@ void MatMulKernel<TAElem, TBElem, TCElem>::loadInputTensors(const MatMulShape&  
 	TBElem* local_tile_b = reinterpret_cast<TBElem*>(local_tile_a + this->tile_shape_.m_ * this->tile_shape_.k_);
 	TCElem* local_tile_c = reinterpret_cast<TCElem*>(local_tile_b + this->tile_shape_.k_ * this->tile_shape_.n_);
 
-	this->genTensorMemReq(/* addr */ this->mat_a_addr_,
-	                      /* elem_size */ sizeof(TAElem),
-	                      /* tile_h_idx */ _tile_idx.m_,
-	                      /* tile_w_idx */ _tile_idx.k_,
-	                      /* tile_h_size */ this->tile_shape_.m_,
-	                      /* tile_w_size */ this->tile_shape_.k_,
-	                      /* tensor_h_size */ this->problem_shape_.m_,
-	                      /* tensor_w_size */ this->problem_shape_.k_,
-	                      /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_a),
-	                      /* gmem_line_size */ _gmem_line_size,
-	                      /* gmem_op */ MemReqPacket::Mode::READ,
-	                      /* master_name */ _master_name,
-	                      /* pkt_queue */ _pkt_queue);
+	MatMulKernel::genTensorMemReq(/* addr */ this->mat_a_addr_,
+	                              /* elem_size */ sizeof(TAElem),
+	                              /* tile_h_idx */ _tile_idx.m_,
+	                              /* tile_w_idx */ _tile_idx.k_,
+	                              /* tile_h_size */ this->tile_shape_.m_,
+	                              /* tile_w_size */ this->tile_shape_.k_,
+	                              /* tensor_h_size */ this->problem_shape_.m_,
+	                              /* tensor_w_size */ this->problem_shape_.k_,
+	                              /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_a),
+	                              /* gmem_line_size */ _gmem_line_size,
+	                              /* gmem_op */ MemReqPacket::Mode::READ,
+	                              /* master_name */ _master_name,
+	                              /* pkt_queue */ _pkt_queue);
 
-	this->genTensorMemReq(/* addr */ this->mat_b_addr_,
-	                      /* elem_size */ sizeof(TBElem),
-	                      /* tile_h_idx */ _tile_idx.k_,
-	                      /* tile_w_idx */ _tile_idx.n_,
-	                      /* tile_h_size */ this->tile_shape_.k_,
-	                      /* tile_w_size */ this->tile_shape_.n_,
-	                      /* tensor_h_size */ this->problem_shape_.k_,
-	                      /* tensor_w_size */ this->problem_shape_.n_,
-	                      /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_b),
-	                      /* gmem_line_size */ _gmem_line_size,
-	                      /* gmem_op */ MemReqPacket::Mode::READ,
-	                      /* master_name */ _master_name,
-	                      /* pkt_queue */ _pkt_queue);
+	MatMulKernel::genTensorMemReq(/* addr */ this->mat_b_addr_,
+	                              /* elem_size */ sizeof(TBElem),
+	                              /* tile_h_idx */ _tile_idx.k_,
+	                              /* tile_w_idx */ _tile_idx.n_,
+	                              /* tile_h_size */ this->tile_shape_.k_,
+	                              /* tile_w_size */ this->tile_shape_.n_,
+	                              /* tensor_h_size */ this->problem_shape_.k_,
+	                              /* tensor_w_size */ this->problem_shape_.n_,
+	                              /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_b),
+	                              /* gmem_line_size */ _gmem_line_size,
+	                              /* gmem_op */ MemReqPacket::Mode::READ,
+	                              /* master_name */ _master_name,
+	                              /* pkt_queue */ _pkt_queue);
 
-	this->genTensorMemReq(/* addr */ this->mat_c_addr_,
-	                      /* elem_size */ sizeof(TCElem),
-	                      /* tile_h_idx */ _tile_idx.m_,
-	                      /* tile_w_idx */ _tile_idx.n_,
-	                      /* tile_h_size */ this->tile_shape_.m_,
-	                      /* tile_w_size */ this->tile_shape_.n_,
-	                      /* tensor_h_size */ this->problem_shape_.m_,
-	                      /* tensor_w_size */ this->problem_shape_.n_,
-	                      /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_c),
-	                      /* gmem_line_size */ _gmem_line_size,
-	                      /* gmem_op */ MemReqPacket::Mode::READ,
-	                      /* master_name */ _master_name,
-	                      /* pkt_queue */ _pkt_queue);
+	MatMulKernel::genTensorMemReq(/* addr */ this->mat_c_addr_,
+	                              /* elem_size */ sizeof(TCElem),
+	                              /* tile_h_idx */ _tile_idx.m_,
+	                              /* tile_w_idx */ _tile_idx.n_,
+	                              /* tile_h_size */ this->tile_shape_.m_,
+	                              /* tile_w_size */ this->tile_shape_.n_,
+	                              /* tensor_h_size */ this->problem_shape_.m_,
+	                              /* tensor_w_size */ this->problem_shape_.n_,
+	                              /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_c),
+	                              /* gmem_line_size */ _gmem_line_size,
+	                              /* gmem_op */ MemReqPacket::Mode::READ,
+	                              /* master_name */ _master_name,
+	                              /* pkt_queue */ _pkt_queue);
 }
 
 template <typename TAElem, typename TBElem, typename TCElem>
@@ -167,19 +167,19 @@ void MatMulKernel<TAElem, TBElem, TCElem>::storeOutputTensors(const MatMulShape&
 	TBElem* local_tile_b = reinterpret_cast<TBElem*>(local_tile_a + this->tile_shape_.m_ * this->tile_shape_.k_);
 	TCElem* local_tile_c = reinterpret_cast<TCElem*>(local_tile_b + this->tile_shape_.k_ * this->tile_shape_.n_);
 
-	this->genTensorMemReq(/* addr */ this->mat_c_addr_,
-	                      /* elem_size */ sizeof(TCElem),
-	                      /* tile_h_idx */ _tile_idx.m_,
-	                      /* tile_w_idx */ _tile_idx.n_,
-	                      /* tile_h_size */ this->tile_shape_.m_,
-	                      /* tile_w_size */ this->tile_shape_.n_,
-	                      /* tensor_h_size */ this->problem_shape_.m_,
-	                      /* tensor_w_size */ this->problem_shape_.n_,
-	                      /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_c),
-	                      /* gmem_line_size */ _gmem_line_size,
-	                      /* gmem_op */ MemReqPacket::Mode::WRITE,
-	                      /* master_name */ _master_name,
-	                      /* pkt_queue */ _pkt_queue);
+	MatMulKernel::genTensorMemReq(/* addr */ this->mat_c_addr_,
+	                              /* elem_size */ sizeof(TCElem),
+	                              /* tile_h_idx */ _tile_idx.m_,
+	                              /* tile_w_idx */ _tile_idx.n_,
+	                              /* tile_h_size */ this->tile_shape_.m_,
+	                              /* tile_w_size */ this->tile_shape_.n_,
+	                              /* tensor_h_size */ this->problem_shape_.m_,
+	                              /* tensor_w_size */ this->problem_shape_.n_,
+	                              /* local_tile_mem */ reinterpret_cast<uint8_t*>(local_tile_c),
+	                              /* gmem_line_size */ _gmem_line_size,
+	                              /* gmem_op */ MemReqPacket::Mode::WRITE,
+	                              /* master_name */ _master_name,
+	                              /* pkt_queue */ _pkt_queue);
 }
 
 template <typename TAElem, typename TBElem, typename TCElem>
@@ -199,7 +199,7 @@ void MatMulKernel<TAElem, TBElem, TCElem>::execSubTile(const MatMulShape& _subti
 		for (size_t n = n_dim_begin; n < n_dim_end; ++n) {
 			for (size_t k = k_dim_begin; k < k_dim_end; ++k) {
 				mat_c[m * this->tile_shape_.n_ + n] +=
-				    (TCElem)mat_a[m * this->tile_shape_.k_ + k] * mat_b[k * this->tile_shape_.n_ + n];
+				    (TCElem)(mat_a[m * this->tile_shape_.k_ + k]) * mat_b[k * this->tile_shape_.n_ + n];
 			}
 		}
 	}
@@ -231,6 +231,13 @@ bool MatMulKernel<TAElem, TBElem, TCElem>::verifyResult(std::shared_ptr<uint8_t[
 }
 
 template <typename TAElem, typename TBElem, typename TCElem>
+size_t MatMulKernel<TAElem, TBElem, TCElem>::getGlobalMemSize() const {
+	return sizeof(TAElem) * this->problem_shape_.m_ * this->problem_shape_.k_ +  // Tensor A
+	       sizeof(TBElem) * this->problem_shape_.k_ * this->problem_shape_.n_ +  // Tensor B
+	       sizeof(TCElem) * this->problem_shape_.m_ * this->problem_shape_.n_;   // Tensor C
+}
+
+template <typename TAElem, typename TBElem, typename TCElem>
 size_t MatMulKernel<TAElem, TBElem, TCElem>::getTileMemSize() const {
 	return sizeof(TAElem) * this->tile_shape_.m_ * this->tile_shape_.k_ +  // Tensor A
 	       sizeof(TBElem) * this->tile_shape_.k_ * this->tile_shape_.n_ +  // Tensor B
@@ -250,14 +257,14 @@ void MatMulKernel<TAElem, TBElem, TCElem>::genTensorMemReq(addr_t   _addr,      
                                                            size_t   _gmem_line_size,  // global memory line size
                                                            MemReqPacket::Mode         _gmem_op,
                                                            const std::string&         _master_name,
-                                                           std::queue<MemReqPacket*>& _pkt_queue) const {
+                                                           std::queue<MemReqPacket*>& _pkt_queue) {
 	auto rc = acalsim::top->getRecycleContainer();
 
 	auto get_aligned_addr_end = [](addr_t _addr, size_t _line_size) -> addr_t {
 		return _addr - (_addr % _line_size) + _line_size;
 	};
 
-	if (_tile_h_size != _tensor_h_size) {
+	if (_tile_w_size != _tensor_w_size) {
 		for (size_t elem_h_idx = 0; elem_h_idx < _tile_h_size; elem_h_idx += 1) {
 			addr_t row_addr_begin =
 			    ((_tile_h_idx * _tile_h_size + elem_h_idx) * _tensor_w_size +  // height offset in the tensor

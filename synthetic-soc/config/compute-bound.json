@@ -1,10 +1,10 @@
 {
   "SoCConfig": {
     "n_pes": 4,
+    "n_gmem_banks": 4,
     "pe_mem_size": 4194304,
     "gmem_size": 41943040,
-    "gmem_port_width": 4,
-    "gmem_req_queue_len": 16
+    "gmem_port_width": 4
   },
   "WorkloadConfig": {
     "problem_size_m": 2048,

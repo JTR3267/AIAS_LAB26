@@ -36,12 +36,12 @@ public:
 	 * @param _addr_legalizer Function to legalize addresses, enabling custom mapping (e.g., low/high order
 	 * interleaving).
 	 */
-	MemBank(const std::string&            _name,
-	        std::shared_ptr<uint8_t[]>    _mem_ptr,
-	        addr_t                        _base_addr,
-	        size_t                        _mem_size,
-	        size_t                        _line_size,
-	        std::function<addr_t(addr_t)> _addr_legalizer);
+	MemBank(const std::string&                  _name,
+	        std::shared_ptr<uint8_t[]>          _mem_ptr,
+	        addr_t                              _base_addr,
+	        size_t                              _mem_size,
+	        size_t                              _line_size,
+	        std::function<bool(addr_t, size_t)> _addr_boundary_check);
 
 	void handlePkt(MemReqPacket* _pkt);
 
@@ -78,7 +78,7 @@ private:
 	size_t                     mem_size_  = 0;        ///< Total size of the global memory in bytes.
 	size_t                     line_size_ = 0;        ///< Size of a memory line in bytes.
 
-	std::function<addr_t(addr_t)> addr_legalizer_ =
+	std::function<bool(addr_t, size_t)> addr_boundary_check_ =
 	    nullptr;  ///< User-defined function for address mapping customization.
 };
 

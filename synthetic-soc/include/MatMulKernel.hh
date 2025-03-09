@@ -76,7 +76,8 @@ public:
 
 	virtual bool verifyResult(std::shared_ptr<uint8_t[]> _mem) const = 0;
 
-	virtual size_t getTileMemSize() const = 0;
+	virtual size_t getGlobalMemSize() const = 0;
+	virtual size_t getTileMemSize() const   = 0;
 };
 
 /**
@@ -192,6 +193,12 @@ public:
 	bool verifyResult(std::shared_ptr<uint8_t[]> _gmem) const override;
 
 	/**
+	 * @brief Calculates the global memory size required for the complete problem.
+	 * @return Size of memory required for the complete problem in bytes.
+	 */
+	size_t getGlobalMemSize() const override;
+
+	/**
 	 * @brief Calculates the memory size required for a tile.
 	 * @return Size of memory required for a tile in bytes.
 	 */
@@ -214,19 +221,19 @@ protected:
 	 * @param _master_name Name of the master entity.
 	 * @param _pkt_queue Queue for memory request packets.
 	 */
-	void genTensorMemReq(addr_t                     _addr,
-	                     size_t                     _elem_size,
-	                     size_t                     _tile_h_idx,
-	                     size_t                     _tile_w_idx,
-	                     size_t                     _tile_h_size,
-	                     size_t                     _tile_w_size,
-	                     size_t                     _tensor_h_size,
-	                     size_t                     _tensor_w_size,
-	                     uint8_t*                   _local_tile_mem,
-	                     size_t                     _gmem_line_size,
-	                     MemReqPacket::Mode         _gmem_op,
-	                     const std::string&         _master_name,
-	                     std::queue<MemReqPacket*>& _pkt_queue) const;
+	static void genTensorMemReq(addr_t                     _addr,
+	                            size_t                     _elem_size,
+	                            size_t                     _tile_h_idx,
+	                            size_t                     _tile_w_idx,
+	                            size_t                     _tile_h_size,
+	                            size_t                     _tile_w_size,
+	                            size_t                     _tensor_h_size,
+	                            size_t                     _tensor_w_size,
+	                            uint8_t*                   _local_tile_mem,
+	                            size_t                     _gmem_line_size,
+	                            MemReqPacket::Mode         _gmem_op,
+	                            const std::string&         _master_name,
+	                            std::queue<MemReqPacket*>& _pkt_queue);
 
 private:
 	addr_t mat_a_addr_ = 0;  ///< Address of matrix A in global memory.

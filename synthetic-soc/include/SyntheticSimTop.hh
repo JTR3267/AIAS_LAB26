@@ -18,6 +18,7 @@ public:
 
 	void registerSimulators() override;
 	void registerConfigs() override;
+	void preSimInitSetup() override;
 	void postSimInitSetup() override;
 
 	std::string getMemBankName(MemBank::addr_t _addr) const;

@@ -1,0 +1,22 @@
+{
+  "SoCConfig": {
+    "n_pes": 16,
+    "n_gmem_banks": 4,
+    "pe_mem_size": 34816,
+    "gmem_size": 163840,
+    "gmem_port_width": 4
+  },
+  "WorkloadConfig": {
+    "problem_size_m": 128,
+    "problem_size_n": 128,
+    "problem_size_k": 512,
+    "tile_size_m": 32,
+    "tile_size_n": 32,
+    "tile_size_k": 256,
+    "subtile_size_m": 32,
+    "subtile_size_n": 32,
+    "subtile_size_k": 256,
+    "os_output_tiling_m": 32,
+    "os_output_tiling_n": 32
+  }
+}
