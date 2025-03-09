@@ -14,9 +14,21 @@
  * limitations under the License.
  */
 
-#include "CompletionPacket.hh"
+#include "Packets.hh"
 
-#include "CPU.hh"
+#include "MatMulAccelerator.hh"
+
+void CommandPacket::visit(Tick _when, SimModule& _module) {
+	CLASS_ERROR << "void CommandPacket::visit(SimModule& module)is not implemented yet!";
+}
+
+void CommandPacket::visit(Tick _when, SimBase& _simulator) {
+	if (auto accelerator = dynamic_cast<MatMulAccelerator*>(&_simulator)) {
+		LABELED_INFO("Cmd-" + std::to_string(this->getCmd().id_))
+		    << "[CommandPacket] visit() invokes MatMulAccelerator::handler(CommandPacket*).";
+		accelerator->handler(this);
+	}
+}
 
 void CompletionPacket::visit(Tick _when, SimModule& _module) {
 	CLASS_ERROR << "void CompletionPacket::visit(SimModule& module)is not implemented yet!";

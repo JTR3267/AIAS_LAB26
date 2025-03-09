@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_CPU_HH_
-#define SRC_BASE_INCLUDE_CPU_HH_
+#ifndef LAB26_2_CPU_HH_
+#define LAB26_2_CPU_HH_
 
 #include <string>
 
@@ -24,23 +24,22 @@ using namespace acalsim;
 
 #include <unordered_map>
 
-#include "CommandPacket.hh"
-#include "CompletionPacket.hh"
-#include "ReceiveCompletionEvent.hh"
-#include "SendCommandEvent.hh"
+#include "Events.hh"
+#include "Packets.hh"
 
 class CPU : public CPPSimBase {
 public:
-	CPU(std::string _name = "CPU") : CPPSimBase(_name) {
+	CPU(std::string name, int index) : CPPSimBase(name), index_(index) {
 		CLASS_INFO << "Constructing CPU";
-		this->m_port_ = this->addMasterPort("cpu-m");
-		this->s_port_ = this->addSlavePort("cpu-s", 1);
+
+		this->addMasterPort(name + "-m");
+		this->addSlavePort(name + "-s", 1);
 	}
 	~CPU() {}
 
 	void handler(CompletionPacket* compPkt);
 	void issueCommand();
-	void receiveCompletion(int _cmd_id);
+	void receiveCompletion(int cmd_id);
 
 	void init() final;
 	void step() final;
@@ -49,12 +48,9 @@ public:
 	void masterPortRetry(const std::string& portName) final;
 
 private:
-	// Hardware Connection
-	acalsim::MasterPort* m_port_;
-	acalsim::SlavePort*  s_port_;
-
 	std::queue<Command>           cmd_queue_;
 	std::unordered_map<int, bool> completion_table_;
+	int                           index_;
 };
 
-#endif  // SRC_BASE_INCLUDE_CPU_HH_
+#endif

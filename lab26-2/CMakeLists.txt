@@ -1,19 +1,10 @@
 # base/CMakeLists.txt
 
 # Define a library target `lab26_2_components`:
-# - Source files: CPU.cc, Accelerator.cc CommandPacket.cc CompletionPacket.cc ComputationEvent.cc SendCommandEvent.cc
+# - Source files: CPU.cc, MatMulAccelerator.cc Events.cc Packets.cc
 # - Include directories: Current source directory
 # - Linked libraries: ACALSim::acalsim
-add_library(
-    lab26_2_components
-    CPU.cc
-    Accelerator.cc
-    CommandPacket.cc
-    CompletionPacket.cc
-    ComputationEvent.cc
-    SendCommandEvent.cc
-    ReceiveCompletionEvent.cc
-)
+add_library(lab26_2_components CPU.cc MatMulAccelerator.cc Packets.cc Events.cc)
 target_include_directories(
     lab26_2_components
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
