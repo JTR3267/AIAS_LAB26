@@ -1,5 +1,5 @@
 /*
- * Copyright 2023-2024 Playlab/ACAL
+ * Copyright 2025 Playlab/ACAL
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,29 +14,34 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_CPU_HH_
-#define SRC_BASE_INCLUDE_CPU_HH_
+#ifndef LAB26_3_CPU_HH_
+#define LAB26_3_CPU_HH_
 
+#include <memory>
 #include <string>
+#include <unordered_set>
 
 #include "ACALSim.hh"
-using namespace acalsim;
 
-#include "Common.hh"
+struct MatMulCommand;
 
-class CPU : public CPPSimBase {
+class CPU : public acalsim::CPPSimBase {
 public:
-	CPU(std::string name_ = "CPU") : CPPSimBase(name_) { CLASS_INFO << "Constructing CPU"; }
-	~CPU() {}
+	CPU(std::string name_) : acalsim::CPPSimBase(name_) {}
+	virtual ~CPU() = default;
 
-	void init();
-	void cleanup();
-	void issueCommand(const Command& _cmd);
-	void receiveCompletion(int _cmd_id);
+	void init() override;
+	void cleanup() override;
+
+	void issueCmd(std::shared_ptr<MatMulCommand> _cmd);
+	void processResp(size_t _id);
+	void completeResp(size_t _id);
+
+protected:
+	static std::shared_ptr<MatMulCommand> genCmd();
 
 private:
-	std::queue<uint32_t> cmd_queue_;
-	std::vector<bool>    comp_record_;
+	std::unordered_set<size_t> outstanding_id_set_;
 };
 
-#endif  // SRC_BASE_INCLUDE_CPU_HH_
+#endif  // LAB26_3_CPU_HH_
