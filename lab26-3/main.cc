@@ -28,14 +28,13 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "TestSystemTop.hh"
+#include "SoCSimTop.hh"
 
 int main(int argc, char** argv) {
-	// Step 3. instantiate a top-level simulation instance
-	top = std::make_shared<TestSystemTop>();
-	top->init(argc, argv);
-	top->run();
-	top->finish();
-
+	// Step 3. Instantiate a top-level simulation instance
+	acalsim::top = std::make_shared<SoCSimTop>();
+	acalsim::top->init(argc, argv);
+	acalsim::top->run();
+	acalsim::top->finish();
 	return 0;
 }
