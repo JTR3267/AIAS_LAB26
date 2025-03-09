@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_RECEIVECOMPEVENT_HH_
-#define SRC_BASE_INCLUDE_RECEIVECOMPEVENT_HH_
+#ifndef LAB26_2_EVENTS_HH_
+#define LAB26_2_EVENTS_HH_
 
 #include <functional>
 #include <iostream>
@@ -26,7 +26,44 @@
 using namespace acalsim;
 
 #include "CPU.hh"
-#include "CompletionPacket.hh"
+#include "MatMulAccelerator.hh"
+#include "Packets.hh"
+
+class ComputationEvent : public SimEvent {
+public:
+	ComputationEvent() {}
+	ComputationEvent(SimBase* _sim, int _cmd_id, int _src_id)
+	    : SimEvent(), sim_(_sim), cmd_id_(_cmd_id), src_id_(_src_id) {
+		this->clearFlags(Managed);
+	}
+	~ComputationEvent() {}
+
+	void process() override;
+
+	void renew(SimBase* _sim, int _cmd_id, int _src_id) {
+		this->sim_    = _sim;
+		this->cmd_id_ = _cmd_id;
+		this->src_id_ = _src_id;
+	}
+
+private:
+	SimBase* sim_;
+	int      cmd_id_;
+	int      src_id_;
+};
+
+class SendCommandEvent : public SimEvent {
+public:
+	SendCommandEvent() {}
+	SendCommandEvent(SimBase* _sim) : SimEvent(), sim_(_sim) { this->clearFlags(Managed); }
+
+	void process() override;
+
+	void renew(SimBase* _sim) { this->sim_ = _sim; }
+
+private:
+	SimBase* sim_;
+};
 
 class ReceiveCompletionEvent : public SimEvent {
 public:
@@ -48,4 +85,4 @@ private:
 	int      cmd_id_;
 };
 
-#endif  // SRC_BASE_INCLUDE_RECEIVECOMPEVENT_HH_
+#endif

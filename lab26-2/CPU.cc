@@ -21,9 +21,9 @@
 #include "Command.hh"
 
 void CPU::init() {
-	static unsigned int r_seed = 1028;
-
-	for (int i = 0; i < top->getParameter<int>("System Config", "cpu_cmd_num"); i++) {
+	static unsigned int r_seed      = 1028;
+	int                 start_index = 5 * this->index_;
+	for (int i = start_index; i < start_index + top->getParameter<int>("System Config", "cpu_cmd_num"); i++) {
 		uint32_t addr_a = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_b = (rand_r(&r_seed) >> 2) << 2;
 		uint32_t addr_c = (rand_r(&r_seed) >> 2) << 2;
@@ -52,9 +52,11 @@ void CPU::init() {
 }
 
 void CPU::step() {
-	if (this->s_port_->isPopValid()) {
-		auto packet = this->s_port_->pop();
-		this->accept(acalsim::top->getGlobalTick(), *packet);
+	for (auto s_port : this->s_ports_) {
+		if (s_port.second->isPopValid()) {
+			auto packet = s_port.second->pop();
+			this->accept(acalsim::top->getGlobalTick(), *packet);
+		}
 	}
 }
 
@@ -96,13 +98,14 @@ void CPU::issueCommand() {
 	auto rc = top->getRecycleContainer();
 
 	Command        cmd     = this->cmd_queue_.front();
-	CommandPacket* cmd_pkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd);
+	CommandPacket* cmd_pkt = rc->acquire<CommandPacket>(&CommandPacket::renew, cmd, this->index_);
 
 	LABELED_INFO("Cmd-" + std::to_string(cmd_pkt->getCmd().id_))
-	    << "[CPU] Sends a request to Accelerator: Creates a CommandPacket and sends to Accelerator.";
+	    << "[CPU] Sends a request to MatMulAccelerator: Creates a CommandPacket and sends to MatMulAccelerator.";
 
-	if (this->m_port_->isPushReady()) {
-		this->m_port_->push(cmd_pkt);
+	auto m_port = this->getMasterPort(this->getName() + "-m");
+	if (m_port->isPushReady()) {
+		m_port->push(cmd_pkt);
 		LABELED_INFO("Cmd-" + std::to_string(cmd_pkt->getCmd().id_))
 		    << "[CPU] Successfully push the CommandPacket into MasterPort";
 		this->completion_table_.insert(std::pair<int, bool>(cmd_pkt->getCmd().id_, false));
@@ -114,7 +117,7 @@ void CPU::issueCommand() {
 }
 
 void CPU::receiveCompletion(int _cmd_id) {
-	LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[CPU] Receives the completion response from Accelerator.";
+	LABELED_INFO("Cmd-" + std::to_string(_cmd_id)) << "[CPU] Receives the completion response from MatMulAccelerator.";
 
 	auto it = this->completion_table_.find(_cmd_id);
 	if (it != this->completion_table_.end()) {

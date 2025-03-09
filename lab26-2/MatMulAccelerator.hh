@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_ACCELERATOR_HH_
-#define SRC_BASE_INCLUDE_ACCELERATOR_HH_
+#ifndef LAB26_2_MATMULACCELERATOR_HH_
+#define LAB26_2_MATMULACCELERATOR_HH_
 
 #include <queue>
 #include <string>
@@ -23,21 +23,23 @@
 #include "ACALSim.hh"
 using namespace acalsim;
 
-#include "CommandPacket.hh"
-#include "ComputationEvent.hh"
+#include "Events.hh"
+#include "Packets.hh"
 
 enum class Status { IDLE, BUSY };
 
-class Accelerator : public CPPSimBase {
+class MatMulAccelerator : public CPPSimBase {
 public:
-	Accelerator(std::string _name = "Accelerator") : CPPSimBase(_name) {
-		CLASS_INFO << "Constructing Accelerator...";
-		this->m_port_ = this->addMasterPort("accelerator-m");
-		this->s_port_ = this->addSlavePort("accelerator-s", 1);
+	MatMulAccelerator(std::string _name = "MatMulAccelerator") : CPPSimBase(_name) {
+		CLASS_INFO << "Constructing MatMulAccelerator...";
+
+		for (int i = 0; i < 4; i++) { this->addMasterPort("MatMulAccelerator-" + std::to_string(i) + "-m"); }
+
+		this->addSlavePort("MatMulAccelerator-s", 1);
 
 		this->status_ = Status::IDLE;
 	}
-	~Accelerator() {}
+	~MatMulAccelerator() {}
 
 	void step() final;
 
@@ -51,11 +53,7 @@ public:
 	}
 
 private:
-	// Hardware Connection
-	acalsim::MasterPort* m_port_;
-	acalsim::SlavePort*  s_port_;
-
 	Status status_;
 };
 
-#endif  // SRC_BASE_INCLUDE_ACCELERATOR_HH_
+#endif

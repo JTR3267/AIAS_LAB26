@@ -14,44 +14,35 @@
  * limitations under the License.
  */
 
-/* --------------------------------------------------------------------------------------
- *  A test template to demonstrate how to create your own simulation using this framework
- *  Step 1. Inherit SimBase to create your own simulator classes
- *  Step 2. Inherit SimTop to create your own top-level simulation class
- *          Add all the simulators one by one using the SimTop::addSimulation() API
- *  Step 3. instantiate a top-level simulation instance and call the following APIs in turn
- *          1) SimTop::init(); //Pre-Simulation Initialization
- *          2) SimTop::run();  //Simulation main loop
- *          3) SimTop::finish(); // Post-Simulation cleanup
- * --------------------------------------------------------------------------------------*/
-
 #include "ACALSim.hh"
 using namespace acalsim;
 
-// Step 1 include header files of the simulator classes
-#include "Accelerator.hh"
 #include "CPU.hh"
+#include "MatMulAccelerator.hh"
 #include "SystemConfig.hh"
 
-// Step 2. Inherit SimTop to create your own top-level simulation class
 class TestSystemTop : public SimTop {
 public:
 	TestSystemTop() : SimTop() {}
 	void registerSimulators() override {
 		// Create simulators
-		SimBase* cpu         = (SimBase*)new CPU("CPU");
-		SimBase* accelerator = (SimBase*)new Accelerator("Accelerator");
+		std::vector<acalsim::CPPSimBase*> cpu_vec;
+		for (int i = 0; i < 4; ++i) { cpu_vec.push_back(new CPU("CPU-" + std::to_string(i), i)); }
+
+		SimBase* accelerator = (SimBase*)new MatMulAccelerator("MatMulAccelerator");
 
 		// register Simulators
-		this->addSimulator(cpu);
+		for (auto& cpu : cpu_vec) { this->addSimulator(cpu); }
 		this->addSimulator(accelerator);
 
-		cpu->addDownStream(accelerator, "DSAccelerator");
-		accelerator->addUpStream(cpu, "USCPU");
-
-		// connect SimPort
-		acalsim::SimPortManager::ConnectPort(cpu, accelerator, "cpu-m", "accelerator-s");
-		acalsim::SimPortManager::ConnectPort(accelerator, cpu, "accelerator-m", "cpu-s");
+		for (size_t i = 0; i < cpu_vec.size(); ++i) {
+			// connect SimPort
+			acalsim::SimPortManager::ConnectPort(cpu_vec[i], accelerator, cpu_vec[i]->getName() + "-m",
+			                                     accelerator->getName() + "-s");
+			acalsim::SimPortManager::ConnectPort(accelerator, cpu_vec[i],
+			                                     accelerator->getName() + "-" + std::to_string(i) + "-m",
+			                                     cpu_vec[i]->getName() + "-s");
+		}
 
 		auto sys_config = new SystemConfig("System configuration");
 		this->addConfig("System Config", sys_config);
@@ -59,7 +50,6 @@ public:
 };
 
 int main(int argc, char** argv) {
-	// Step 3. instantiate a top-level simulation instance
 	top = std::make_shared<TestSystemTop>();
 	top->init(argc, argv);
 	top->run();

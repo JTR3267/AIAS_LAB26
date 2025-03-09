@@ -15,8 +15,8 @@
  * limitations under the License.
  */
 
-#ifndef SRC_BASE_INCLUDE_COMMANDPACKET_HH_
-#define SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+#ifndef LAB26_2_PACKETS_HH_
+#define LAB26_2_PACKETS_HH_
 
 #include "ACALSim.hh"
 using namespace acalsim;
@@ -25,18 +25,39 @@ using namespace acalsim;
 class CommandPacket : public SimPacket {
 public:
 	CommandPacket() {}
-	CommandPacket(Command _command) : SimPacket(), command_(_command) {}
+	CommandPacket(Command _command, int _src_id) : SimPacket(), command_(_command), src_id_(_src_id) {}
 	~CommandPacket() {}
 
 	void visit(Tick _when, SimModule& _module) override;
 	void visit(Tick _when, SimBase& _simulator) override;
 
 	Command& getCmd() { return this->command_; }
+	int&     getSrcId() { return this->src_id_; }
 
-	void renew(Command _command) { this->command_ = _command; }
+	void renew(Command _command, int _src_id) {
+		this->command_ = _command;
+		this->src_id_  = _src_id;
+	}
 
 private:
 	Command command_;
+	int     src_id_;
 };
 
-#endif  // SRC_BASE_INCLUDE_COMMANDPACKET_HH_
+class CompletionPacket : public SimPacket {
+public:
+	CompletionPacket() {}
+	CompletionPacket(int _cmd_id) : SimPacket(), cmd_id_(_cmd_id) {}
+
+	void visit(Tick _when, SimModule& _module) override;
+	void visit(Tick _when, SimBase& _simulator) override;
+
+	int getCmdID() { return this->cmd_id_; }
+
+	void renew(int _cmd_id) { this->cmd_id_ = _cmd_id; }
+
+private:
+	uint32_t cmd_id_;
+};
+
+#endif
