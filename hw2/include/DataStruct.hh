@@ -24,6 +24,7 @@
 
 typedef enum {
 	UNIMPL = 0,
+	MUL,
 	ADD,
 	ADDI,
 	AND,
@@ -61,6 +62,13 @@ typedef enum {
 	SW,
 	XOR,
 	XORI,
+	SADDI8I8S_VV,
+	SADDI16I16S_VV,
+	SSUBI8I8S_VV,
+	SSUBI16I16S_VV,
+	SPMULI8I16S_VV_L,
+	SPMULI8I16S_VV_H,
+	SAMULI8I8S_VV_NQ,
 	HCF
 } instr_type;
 

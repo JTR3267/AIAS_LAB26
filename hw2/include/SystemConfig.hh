@@ -15,8 +15,8 @@
  * limitations under the License.
  */
 
-#ifndef LAB26_HW1_SYSTEMCONFIG_HH_
-#define LAB26_HW1_SYSTEMCONFIG_HH_
+#ifndef LAB26_HW2_SYSTEMCONFIG_HH_
+#define LAB26_HW2_SYSTEMCONFIG_HH_
 
 #include <string>
 

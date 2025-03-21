@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef LAB26_HW1_MEMPACKET_HH_
-#define LAB26_HW1_MEMPACKET_HH_
+#ifndef LAB26_HW2_MEMPACKET_HH_
+#define LAB26_HW2_MEMPACKET_HH_
 
 #include <cstdint>
 #include <functional>

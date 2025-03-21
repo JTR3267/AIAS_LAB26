@@ -29,7 +29,7 @@ void DataMemory::step() {
 	}
 }
 
-void DataMemory::cleanup() { this->dumpMemory(0x2000, 0xefff, "memdump.txt"); }
+void DataMemory::cleanup() { this->dumpMemory(0x4000, 0x47ff, "memdump.txt"); }
 
 void DataMemory::memReqHandler(acalsim::Tick _when, acalsim::SimPacket* _memReqPkt) {
 	if (auto pkt = dynamic_cast<MemReadReqPacket*>(_memReqPkt)) {

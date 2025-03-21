@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef LAB26_HW1_EVENT_EXECONEINSTREVENT_HH_
-#define LAB26_HW1_EVENT_EXCONEINSTREVENT_HH_
+#ifndef LAB26_HW2_EVENT_EXECONEINSTREVENT_HH_
+#define LAB26_HW2_EVENT_EXCONEINSTREVENT_HH_
 
 #include "ACALSim.hh"
 #include "DataStruct.hh"

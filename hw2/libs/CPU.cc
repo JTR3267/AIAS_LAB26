@@ -38,7 +38,9 @@ CPU::CPU(std::string _name, Emulator* _emulator)
 	this->addMasterPort("cpu2bus-rr-m");
 	this->addMasterPort("cpu2bus-wr-m");
 	this->addMasterPort("cpu2bus-wd-m");
+	this->addMasterPort("cpu2cfu-m");
 	this->addSlavePort("cpu2bus-rsp-s", 1);
+	this->addSlavePort("cfu2cpu-s", 1);
 }
 
 void CPU::init() {
@@ -71,6 +73,7 @@ void CPU::processInstr(const instr& _i) {
 	int pc_next = this->pc + 4;
 
 	switch (_i.op) {
+		case MUL: rf_ref[_i.a1.reg] = rf_ref[_i.a2.reg] * rf_ref[_i.a3.reg]; break;
 		case ADD: rf_ref[_i.a1.reg] = rf_ref[_i.a2.reg] + rf_ref[_i.a3.reg]; break;
 		case SUB: rf_ref[_i.a1.reg] = rf_ref[_i.a2.reg] - rf_ref[_i.a3.reg]; break;
 		case SLT: rf_ref[_i.a1.reg] = (*(int32_t*)&rf_ref[_i.a2.reg]) < (*(int32_t*)&rf_ref[_i.a3.reg]) ? 1 : 0; break;
@@ -81,6 +84,17 @@ void CPU::processInstr(const instr& _i) {
 		case SLL: rf_ref[_i.a1.reg] = rf_ref[_i.a2.reg] << rf_ref[_i.a3.reg]; break;
 		case SRL: rf_ref[_i.a1.reg] = rf_ref[_i.a2.reg] >> rf_ref[_i.a3.reg]; break;
 		case SRA: rf_ref[_i.a1.reg] = (*(int32_t*)&rf_ref[_i.a2.reg]) >> rf_ref[_i.a3.reg]; break;
+
+		case SADDI8I8S_VV:
+		case SADDI16I16S_VV:
+		case SSUBI8I8S_VV:
+		case SSUBI16I16S_VV:
+		case SPMULI8I16S_VV_L:
+		case SPMULI8I16S_VV_H:
+		case SAMULI8I8S_VV_NQ:
+			this->cfuRequest(_i, _i.op, rf_ref[_i.a2.reg], rf_ref[_i.a3.reg], _i.a1);
+			return;
+			break;
 
 		case ADDI: rf_ref[_i.a1.reg] = rf_ref[_i.a2.reg] + _i.a3.imm; break;
 		case SLTI: rf_ref[_i.a1.reg] = (*(int32_t*)&rf_ref[_i.a2.reg]) < (*(int32_t*)&(_i.a3.imm)) ? 1 : 0; break;
@@ -140,13 +154,35 @@ void CPU::processInstr(const instr& _i) {
 		case HCF: break;
 		case UNIMPL:
 		default:
-			CLASS_INFO << "Reached an unimplemented instruction!";
+			CLASS_INFO << "CPU reached an unimplemented instruction!";
 			if (_i.psrc) printf("Instruction: %s\n", _i.psrc);
 			break;
 	}
 
 	this->commitInstr(_i);
 	this->pc = pc_next;
+}
+
+void CPU::cfuRequest(const instr& _i, instr_type _op, uint32_t _rs1, uint32_t _rs2, operand _a1) {
+	auto           rc     = acalsim::top->getRecycleContainer();
+	CPU2CFUPacket* pkt    = rc->acquire<CPU2CFUPacket>(&CPU2CFUPacket::renew, _i, _op, _rs1, _rs2, _a1);
+	auto           m_port = this->getMasterPort("cpu2cfu-m");
+	if (m_port->isPushReady()) {
+		m_port->push(pkt);
+	} else {
+		CLASS_ERROR << "Cant push request from cpu to cfu";
+	}
+}
+
+void CPU::cfuRespHandler(acalsim::Tick _when, CFU2CPUPacket* packet) {
+	instr    i    = packet->getInstr();
+	uint32_t data = packet->getData();
+	operand  a1   = packet->getA1();
+
+	this->rf[a1.reg] = data;
+	acalsim::top->getRecycleContainer()->recycle(packet);
+	commitInstr(i);
+	this->pc += 4;
 }
 
 void CPU::commitInstr(const instr& _i) {
@@ -245,6 +281,7 @@ std::string CPU::instrToString(instr_type _op) const {
 		case UNIMPL: return "UNIMPL";
 
 		// R-type
+		case MUL: return "MUL";
 		case ADD: return "ADD";
 		case AND: return "AND";
 		case OR: return "OR";
@@ -255,6 +292,14 @@ std::string CPU::instrToString(instr_type _op) const {
 		case SRA: return "SRA";
 		case SLT: return "SLT";
 		case SLTU: return "SLTU";
+
+		case SADDI8I8S_VV: return "sADDI8I8S.vv";
+		case SADDI16I16S_VV: return "sADDI16I16S.vv";
+		case SSUBI8I8S_VV: return "sSUBI8I8S.vv";
+		case SSUBI16I16S_VV: return "sSUBI16I16S.vv";
+		case SPMULI8I16S_VV_L: return "sPMULI8I16S.vv.L";
+		case SPMULI8I16S_VV_H: return "sPMULI8I16S.vv.H";
+		case SAMULI8I8S_VV_NQ: return "sAMULI8I8S.vv.NQ";
 
 		// I-type
 		case ADDI: return "ADDI";

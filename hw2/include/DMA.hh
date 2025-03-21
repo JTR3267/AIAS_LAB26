@@ -1,5 +1,5 @@
-#ifndef LAB26_HW1_DMA_HH_
-#define LAB26_HW1_DMA_HH_
+#ifndef LAB26_HW2_DMA_HH_
+#define LAB26_HW2_DMA_HH_
 
 #include <queue>
 #include <string>

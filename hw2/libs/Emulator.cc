@@ -194,6 +194,7 @@ int Emulator::parse_instr(int _line, char* _ftok, instr* _imem, int _memoff, lab
 				i->a1.reg = parse_reg(o1, _line);
 				parse_mem(o2, &i->a2.reg, &i->a3.imm, 12, _line);
 				return 1;
+			case MUL:
 			case ADD:
 			case SUB:
 			case SLT:
@@ -204,6 +205,13 @@ int Emulator::parse_instr(int _line, char* _ftok, instr* _imem, int _memoff, lab
 			case SLL:
 			case SRL:
 			case SRA:
+			case SADDI8I8S_VV:
+			case SADDI16I16S_VV:
+			case SSUBI8I8S_VV:
+			case SSUBI16I16S_VV:
+			case SPMULI8I16S_VV_L:
+			case SPMULI8I16S_VV_H:
+			case SAMULI8I8S_VV_NQ:
 				if (!o1 || !o2 || !o3 || o4) print_syntax_error(_line, "Invalid format");
 				i->a1.reg = parse_reg(o1, _line);
 				i->a2.reg = parse_reg(o2, _line);
@@ -261,6 +269,7 @@ int Emulator::parse_instr(int _line, char* _ftok, instr* _imem, int _memoff, lab
 }
 
 instr_type Emulator::parse_instr(char* _tok) {
+	if (streq(_tok, "mul")) return MUL;
 	if (streq(_tok, "add")) return ADD;
 	if (streq(_tok, "sub")) return SUB;
 	if (streq(_tok, "slt")) return SLT;
@@ -271,6 +280,14 @@ instr_type Emulator::parse_instr(char* _tok) {
 	if (streq(_tok, "sll")) return SLL;
 	if (streq(_tok, "srl")) return SRL;
 	if (streq(_tok, "sra")) return SRA;
+
+	if (streq(_tok, "saddi8i8s.vv")) return SADDI8I8S_VV;
+	if (streq(_tok, "saddi16i16s.vv")) return SADDI16I16S_VV;
+	if (streq(_tok, "ssubi8i8s.vv")) return SSUBI8I8S_VV;
+	if (streq(_tok, "ssubi16i16s.vv")) return SSUBI16I16S_VV;
+	if (streq(_tok, "spmuli8i16s.vv.l")) return SPMULI8I16S_VV_L;
+	if (streq(_tok, "spmuli8i16s.vv.h")) return SPMULI8I16S_VV_H;
+	if (streq(_tok, "samuli8i8s.vv.nq")) return SAMULI8I8S_VV_NQ;
 
 	// 1r, imm -> 1r
 	if (streq(_tok, "addi")) return ADDI;

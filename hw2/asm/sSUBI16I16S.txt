@@ -1,0 +1,19 @@
+main:
+addi x28, x0, 17
+slli x28, x28, 8
+addi x28, x28, 18
+slli x28, x28, 8
+addi x28, x28, 19
+slli x28, x28, 8
+addi x28, x28, 25
+
+addi x29, x0, 22
+slli x29, x29, 8
+addi x29, x29, 23
+slli x29, x29, 8
+addi x29, x29, 24
+slli x29, x29, 8
+addi x29, x29, 25
+
+sSUBI16I16S.vv x30, x29, x28
+hcf

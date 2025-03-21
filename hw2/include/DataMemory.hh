@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-#ifndef LAB26_HW1_DATAMEMORY_HH_
-#define LAB26_HW1_DATAMEMORY_HH_
+#ifndef LAB26_HW2_DATAMEMORY_HH_
+#define LAB26_HW2_DATAMEMORY_HH_
 
 #include <queue>
 #include <string>

@@ -35,6 +35,6 @@ add_subdirectory(lab26-1-1)
 add_subdirectory(lab26-1-2)
 add_subdirectory(lab26-2)
 add_subdirectory(lab26-3)
-add_subdirectory(hw1)
+add_subdirectory(hw2)
 
 add_subdirectory(third-party)

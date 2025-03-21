@@ -2,6 +2,7 @@
 
 #include "ACALSim.hh"
 #include "AXI4Bus.hh"
+#include "CFU.hh"
 #include "CPU.hh"
 #include "DMA.hh"
 #include "DataMemory.hh"
@@ -43,12 +44,15 @@ public:
 		// CPU Timing Model
 		this->cpu = new CPU("Single-Cycle CPU Model", this->isaEmulator);
 
+		this->cfu = new CFU("CFU");
+
 		this->axi4Bus = new AXI4Bus("AXI4 Bus", bus_width, bus_burst_mode);
 
 		this->dma = new DMA("DMA", dma_base_adr, dma_adr_size);
 
 		// register modules
 		this->addSimulator(this->cpu);
+		this->addSimulator(this->cfu);
 		this->addSimulator(this->axi4Bus);
 		this->addSimulator(this->dma);
 		this->addSimulator(this->dmem);
@@ -81,6 +85,9 @@ public:
 		acalsim::SimPortManager::ConnectPort(this->axi4Bus, this->dma, "bus2dma-wr-m", "bus2dma-wr-s");
 		acalsim::SimPortManager::ConnectPort(this->axi4Bus, this->dma, "bus2dma-wd-m", "bus2dma-wd-s");
 		acalsim::SimPortManager::ConnectPort(this->dma, this->axi4Bus, "bus2dma-rsp-m", "bus2dma-rsp-s");
+
+		acalsim::SimPortManager::ConnectPort(this->cpu, this->cfu, "cpu2cfu-m", "cpu2cfu-s");
+		acalsim::SimPortManager::ConnectPort(this->cfu, this->cpu, "cfu2cpu-m", "cfu2cpu-s");
 	}
 
 	void registerConfigs() override {
@@ -101,13 +108,14 @@ public:
 private:
 	acalsim::CPPSimBase* dmem;
 	acalsim::CPPSimBase* cpu;
+	acalsim::CPPSimBase* cfu;
 	acalsim::CPPSimBase* axi4Bus;
 	acalsim::CPPSimBase* dma;
 	Emulator*            isaEmulator;
 };
 
 int main(int argc, char** argv) {
-	acalsim::top = std::make_shared<SoCSimTop>("hw1/configs.json");
+	acalsim::top = std::make_shared<SoCSimTop>("hw2/configs.json");
 	acalsim::top->init(argc, argv);
 
 	auto start = std::chrono::high_resolution_clock::now();

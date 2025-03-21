@@ -1,7 +1,9 @@
 add_library(
-    hw1-components
+    hw2-components
     libs/AXI4Bus.cc
     libs/BaseMemory.cc
+    libs/CFU.cc
+    libs/CFUPacket.cc
     libs/CPU.cc
     libs/DataMemory.cc
     libs/DMA.cc
@@ -16,10 +18,10 @@ add_library(
     libs/event/MemReqDoneEvent.cc
 )
 target_include_directories(
-    hw1-components
+    hw2-components
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-target_link_libraries(hw1-components PUBLIC ACALSim::acalsim)
+target_link_libraries(hw2-components PUBLIC ACALSim::acalsim)
 
-add_executable(hw1 main.cc)
-target_link_libraries(hw1 PUBLIC hw1-components)
+add_executable(hw2 main.cc)
+target_link_libraries(hw2 PUBLIC hw2-components)

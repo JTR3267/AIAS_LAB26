@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
-#ifndef LAB26_HW1_CPU_HH_
-#define LAB26_HW1_CPU_HH_
+#ifndef LAB26_HW2_CPU_HH_
+#define LAB26_HW2_CPU_HH_
 
 #include <string>
 
 #include "ACALSim.hh"
+#include "CFUPacket.hh"
 #include "DataMemory.hh"
 #include "DataStruct.hh"
 #include "Emulator.hh"
@@ -53,6 +54,10 @@ public:
 	 * @param _i The instruction to execute
 	 */
 	void processInstr(const instr& _i);
+
+	void cfuRequest(const instr& _i, instr_type _op, uint32_t _rs1, uint32_t _rs2, operand _a1);
+
+	void cfuRespHandler(acalsim::Tick _when, CFU2CPUPacket* packet);
 
 	/**
 	 * @brief Commits an instruction after execution
