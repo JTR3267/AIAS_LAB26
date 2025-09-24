@@ -35,8 +35,6 @@ Compare the simulation time against the simulator you have done in HW25 and prov
 
 ## HW 26-2 - SIMD instruction modeling 
 
-- Gitlab link - https://course.playlab.tw/git/JTR3267/lab26/-/tree/hw2
-
 ### HW 26-2-1 Add Customized Instruction Support in the Emulator
 
 Please provide the commands and all necessary resources for us to reproduce your results. 
