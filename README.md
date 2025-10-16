@@ -362,10 +362,6 @@ done:
  
  ![](https://course.playlab.tw/md/uploads/3cfdc7ed-865d-47f7-b2bf-fc939b509ab4.png)
 
- [memory dump](https://course.playlab.tw/git/JTR3267/lab26/-/blob/hw2/memdump.txt)
- 
-
-
 ### HW 26-2-3 Prepare a 32x32x32 matrix multiplication with SIMD instructions
 
 Please provide the commands and all necessary resources for us to reproduce your results. 
@@ -483,8 +479,6 @@ done:
  Please run the test program on your simulator and paste the simulation results here. 
  
  ![](https://course.playlab.tw/md/uploads/e4013749-ed72-40ec-9542-dfca4785c817.png)
- 
- [memory dump](https://course.playlab.tw/git/JTR3267/lab26/-/blob/hw2/memdump.txt)
 
 ### HW 26-2-4 Performance Evaluation and Analysis
 
